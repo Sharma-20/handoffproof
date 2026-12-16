@@ -9,6 +9,16 @@ from urllib.request import Request, build_opener, ProxyHandler, HTTPCookieProces
 from http.cookiejar import CookieJar
 
 
+def strip_routing_mention(text, address, handle="handoffproof"):
+    """ASI:One prefixes direct messages with the selected agent's @address."""
+    text = text.strip()
+    for mention in (address, handle):
+        prefix = "@" + mention
+        if text.startswith(prefix) and (len(text) == len(prefix) or text[len(prefix)].isspace()):
+            return text[len(prefix):].strip()
+    return text
+
+
 class API:
     def __init__(self, base="http://127.0.0.1:4387"):
         parsed = urlparse(base)

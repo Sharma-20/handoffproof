@@ -1,5 +1,5 @@
 import unittest
-from bridge import API, Workflow
+from bridge import API, Workflow, strip_routing_mention
 
 
 class FakeAPI:
@@ -19,6 +19,19 @@ class FakeAPI:
 
 
 class BridgeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_asi_routing_mention_preserves_commands_and_brief(self):
+        workflow = Workflow(FakeAPI())
+        text = strip_routing_mention('@agent1test  DEMO', 'agent1test')
+        self.assertIn('Proposed checklist', await workflow.handle('alice', text))
+        self.assertEqual(strip_routing_mention('@handoffproof DEMO', 'agent1test'), 'DEMO')
+        nonce = workflow.sessions['alice']['nonce']
+        text = strip_routing_mention('@agent1test CONFIRM ' + nonce, 'agent1test')
+        self.assertIn('0 pass / 1 fail', await workflow.handle('alice', text))
+        brief = 'PLAN\nShow the heading "@agent1test".'
+        self.assertEqual(strip_routing_mention('@agent1test ' + brief, 'agent1test'), brief)
+        for text in ('@someone DEMO', '@agent1testextra DEMO', 'DEMO'):
+            self.assertEqual(strip_routing_mention(text, 'agent1test'), text)
+
     async def test_confirmation_is_scoped_to_session_and_cannot_be_replayed(self):
         api = FakeAPI()
         workflow = Workflow(api)

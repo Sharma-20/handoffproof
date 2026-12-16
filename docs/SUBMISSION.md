@@ -1,6 +1,6 @@
 # HandoffProof — submission preparation
 
-Status on 16 December 2026: working local prototype and public source repository.
+Status on 16 December 2026: working website checks, public source repository and verified live ASI:One workflow.
 **Not yet a completed hackathon submission.**
 
 ## Project description
@@ -18,12 +18,12 @@ testing products exist; we do not claim to have invented browser testing.
 ## Links and identity
 
 - Source: https://github.com/Sharma-20/handoffproof
-- Public app: pending deployment and live verification.
+- Public web app: pending deployment.
+- Live agent: https://asi1.ai/ai/agent1q2pxeg2pt5nlm9fvtw92cp3xsuvxztkgqjk5cqaxdy9y4wprv7cjsycfjfa (ASI login required; local worker must be online).
 - Demo video: pending recording of the real ASI:One workflow.
 - Agent name: HandoffProof.
 - Agent address: `agent1q2pxeg2pt5nlm9fvtw92cp3xsuvxztkgqjk5cqaxdy9y4wprv7cjsycfjfa`.
-- Main challenge: Fetch.ai selected in the event dashboard; project naming and
-  final setup still need verification.
+- Main challenge: Fetch.ai. HandoffProof project created and verified in the event dashboard on 16 December; no published version yet.
 - Optional power-ups: none selected. No Luxor integration claimed.
 
 ## What works and what the evidence establishes
@@ -39,8 +39,7 @@ testing products exist; we do not claim to have invented browser testing.
 - Matching URL and checklist required for a meaningful real-site comparison.
 - 12 Node tests and 4 Python tests passed locally and in an isolated 512 MB
   Linux container. These are technical tests, not independent user feedback.
-- Directory registration and ACP publication succeeded. Mailbox connection,
-  ASI:One discovery and the complete live chat round trip remain unverified.
+- Agentverse mailbox connected and public handle @handoffproof assigned. Actual ASI:One DEMO, CONFIRM, RERUN AFTER and real Witlabs CHECK completed successfully. Four demo failures became four passes; real-site contact heading passed and inbox delivery remained unverified.
 
 ## Progress record
 
@@ -56,7 +55,7 @@ event's peer-review gate or outside-user criterion.
 
 ## Proposed 3–5-minute demonstration
 
-Record only after the mailbox and ASI:One workflow actually work:
+The mailbox and ASI:One workflow now work; record the actual demonstration:
 
 1. Explain the delivery problem in one sentence.
 2. Discover HandoffProof in ASI:One and send DEMO.
@@ -70,8 +69,6 @@ Record only after the mailbox and ASI:One workflow actually work:
 
 ## Remaining submission gates
 
-- Link the account mailbox and verify a complete real ASI:One conversation.
-- Complete dashboard project name and description.
 - Deploy and verify a usable public app; choose suitable uptime for the agent.
 - Give two qualifying reviews through the official tester links.
 - Receive two qualifying reviews and ship/log one resulting change.
@@ -96,3 +93,8 @@ remain excluded from Git and the container build context.
 - https://merryshipmas.com/rules
 - https://innovationlab.fetch.ai/events/hackathons/merry-shipmas-2026-a-christmas-hackathon-by-nerdconf-x-fetch-ai/hackpack
 - https://innovationlab.fetch.ai/resources/docs/examples/chat-protocol/asi-compatible-uagents
+
+## Fetch supplementary instructions checked 16 December
+
+The official linked Google document requires project/name/email, team size, writeup link, video, repository, Agentverse profile and shared ASI chat. Its city-based route does not clarify online participants. Do not assume a city attendance or submit an incomplete packet. Main event rules allow 1–2 humans; Shagun is solo.
+Source: https://docs.google.com/document/d/1FVEkc9NBQde2-4w55zIlTqDg0-zdnoH046MsSNyUeIc/edit

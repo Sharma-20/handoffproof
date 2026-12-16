@@ -6,7 +6,7 @@ from uagents import Agent, Context, Protocol
 from uagents.registration import AlmanacApiRegistrationPolicy
 import uagents.asgi
 from uagents_core.contrib.protocols.chat import ChatMessage, ChatAcknowledgement, TextContent, chat_protocol_spec
-from bridge import API, Workflow
+from bridge import API, Workflow, strip_routing_mention
 
 
 def build_agent():
@@ -36,6 +36,7 @@ def build_agent():
             await ctx.send(sender, ChatMessage(content=[TextContent(type="text", text=cached)]))
             return
         text = "\n".join(block.text for block in msg.content if isinstance(block, TextContent))
+        text = strip_routing_mention(text, ctx.agent.address)
         response = await workflow.handle(key, text)
         ctx.storage.set(receipt, response)
         await ctx.send(sender, ChatMessage(content=[TextContent(type="text", text=response)]))
