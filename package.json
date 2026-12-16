@@ -1,0 +1,6 @@
+{
+  "name": "handoffproof", "version": "0.2.0", "private": true,
+  "type": "module", "engines": {"node": ">=20"},
+  "scripts": {"start": "node start.mjs", "test": "node --test test/*.test.mjs"},
+  "dependencies": {"playwright": "1.66.0"}
+}

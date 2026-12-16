@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: handoffproof
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: HANDOFFPROOF_SESSION_SECRET
+        generateValue: true
+      - key: HANDOFFPROOF_ALLOWED_HOSTS
+        value: witlabs.org,www.witlabs.org
+      - key: HANDOFFPROOF_DAILY_RUN_LIMIT
+        value: "100"
+      - key: HANDOFFPROOF_DAILY_PLAN_LIMIT
+        value: "100"
+      - key: HANDOFFPROOF_RUN_AGENT
+        value: "false"
