@@ -16,7 +16,7 @@ A Merry Shipmas 2026 prototype by Shagun Sharma, developed with Codex assistance
 - Optionally ask ASI:One to propose checks through the documented structured-output API. Source lines and exact labels are validated before review. A missing key or invalid model response never becomes a successful AI plan.
 - Run the same plan → confirmation → browser → report workflow through the Python chat bridge, with Fetch Agent Chat Protocol messages.
 
-The one-click demo uses **explicit rules, not AI**. Custom requirements offer AI assistance with explicit consent, or local rules. The ASI:One API adapter is **verified live** with asi1-mini on synthetic requirements: it proposed the five expected checks, then real Chromium detected four failures before fixes and four passes after, preserving one unverified email-delivery requirement. A separate live ambiguous/instruction-injection brief remained unverified. The Fetch chat adapter is implemented and its SDK message schema checked; Agentverse directory registration and chat-protocol publication succeeded on 16 December. Mailbox connection and the complete live ASI:One conversation are **verified on 16 December**: DEMO → confirmation → four observed failures → RERUN AFTER → four passes, with inbox delivery unverified. A real Witlabs CHECK also returned one observed pass and one unverified requirement. The runner is **local, not Luxor**. Approved external website checks are now implemented and verified against the public Witlabs website. Public deployment, independent-user evidence and hackathon submission remain pending. No claim of sponsor eligibility yet.
+The one-click demo uses **explicit rules, not AI**. Custom requirements offer AI assistance with explicit consent, or local rules. The ASI:One API adapter is **verified live** with asi1-mini on synthetic requirements: it proposed the five expected checks, then real Chromium detected four failures before fixes and four passes after, preserving one unverified email-delivery requirement. A separate live ambiguous/instruction-injection brief remained unverified. The Fetch chat adapter is implemented and its SDK message schema checked; Agentverse directory registration and chat-protocol publication succeeded on 16 December. Mailbox connection and the complete live ASI:One conversation are **verified on 16 December**: DEMO → confirmation → four observed failures → RERUN AFTER → four passes, with inbox delivery unverified. A real Witlabs CHECK also returned one observed pass and one unverified requirement. The runner is **local, not Luxor**. Approved external website checks are now implemented and verified against the public Witlabs website. The public web demo is deployed at https://handoffproof.onrender.com and verified with before/after browser checks and a real Witlabs check. Outside-user adoption evidence and final hackathon submission remain pending. No claim of sponsor eligibility yet.
 
 ## Run
 
@@ -94,7 +94,7 @@ Fetch sponsor brief: https://innovationlab.fetch.ai/events/hackathons/merry-ship
 
 Luxor browser docs: https://luxor.ai/docs/sandbox/chrome
 
-Deploy the public web app, establish reliable hosting for the connected mailbox worker, and collect outside-user feedback. Luxor remains optional and unimplemented. Confirm the online sponsor-submission route as well as the main app's required email receipt. No hosting fees have been incurred.
+The web app is deployed. Establish reliable hosting for the connected mailbox worker and collect outside-user feedback. Luxor remains optional and unimplemented. Confirm the online sponsor-submission route as well as the main app's required email receipt. No hosting fees have been incurred.
 
 ## Usability verification — 15 December 2026
 
@@ -118,7 +118,7 @@ docker build -t handoffproof .
 docker run --rm -p 127.0.0.1:4387:4387 handoffproof
 ```
 
-The image excludes local keys, reports, agent state, Git metadata and virtual environments. `render.yaml` describes a free web preview with daily limits and the agent disabled by default. It has not yet been deployed. Free Render services sleep after inactivity and lose ephemeral files; this is unsuitable for an always-on mailbox worker. Do not promise continuous agent availability on that plan. See https://render.com/docs/free.
+The image excludes local keys, reports, agent state, Git metadata and virtual environments. `render.yaml` describes a free web preview with daily limits and the agent disabled by default. The free web service has been deployed at https://handoffproof.onrender.com. Free Render services sleep after inactivity and lose ephemeral files; this is unsuitable for an always-on mailbox worker. Do not promise continuous agent availability on that plan. See https://render.com/docs/free.
 
 ASI AI planning is optional; without ASI_ONE_API_KEY the public demo uses explicit local rules. Set keys only through the hosting provider’s secret environment controls with the owner’s approval. Never put keys in a repository or build argument. To run the optional agent in a suitable always-on container, set HANDOFFPROOF_RUN_AGENT=true and supply the existing private HANDOFFPROOF_AGENT_SEED. Stop the local copy first: do not run two mailbox workers with the same identity.
 
@@ -133,3 +133,13 @@ Verified ASI report IDs: original `87094490-b989-4134-abe2-35220c4232cf`, correc
 A Merry Shipmas tester reported that a translated demo request received no reply and an unmentioned follow-up reached the default ASI assistant. V2 accepts the translated demo aliases, documents keeping HandoffProof selected as recipient, and avoids an unnecessary blocking blockchain lookup in the pinned SDK's API-only agent constructor. The translated demo was retested through ASI:One, checklist confirmation and a completed browser report (`d52dd502-de68-4ec5-b8d0-bdedf6e425a6`). Seven Python tests passed.
 
 V2 is published in the event dashboard and linked to that review. Two qualifying reviews have been given and one received; the saved final draft still requires another review. Agent availability still depends on the Mac and network; this release does not claim always-on hosting or a completed final submission.
+
+## Hosted handover demo — v3
+
+[Try the public web demo](https://handoffproof.onrender.com). No login or API key is needed for the authored sample. The public service uses local rules; optional ASI API planning is not enabled on this deployment. Start the handover demo, review the agreed requirements, approve the checks, then check the corrected version. Hosted results verified four failures before and four passes after, with inbox delivery unverified. An approved Witlabs heading check also passed while delivery remained unverified. Screenshots and printable results loaded in the same visitor session.
+
+Render's free service may take about a minute to wake after inactivity. Reports are session-scoped and temporary. The separate ASI mailbox worker still runs on the developer's Mac; this web deployment does not make it always-on. V3 is published in the event dashboard, but the final submission remains pending. Simulated developer QA is explicitly not real-user adoption or peer feedback.
+
+### Reproduce the simulated developer scenarios
+
+Run `node scripts/simulate-developer.mjs` (use `HANDOFFPROOF_CHROME_PATH` if Chromium is not installed). Three fictional scenarios cover an agreed brief before/after fixes, unsupported delivery/security claims, and a changed brief that must not count as a verified fix. The script uses an isolated local service and authored fixtures, with no model API calls. Results are saved to ignored `data/simulated-developer-scenarios.json`. These are automated QA results with zero human participants, not testimonials or independent user research.

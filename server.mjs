@@ -18,22 +18,22 @@ export function createApp({dataDir=join(root,'data'),planner=createPlanner(),acc
  let busy=false,planning=false;
  const plans=new Map();
  return http.createServer(async(req,res)=>{
-  const send=(status,data,type='application/json')=>{res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'});res.end(type==='application/json'?JSON.stringify(data):data);};
+  const send=(status,data,type='application/json')=>{res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'});res.end(req.method==='HEAD'?undefined:type==='application/json'?JSON.stringify(data):data);};
   try {
    let identity;try{identity=access.identify(req,res);}catch(e){return send(403,{error:e.message});}
    const {owner,origin}=identity,storeDir=owner?join(dataDir,owner):dataDir;
    const path=new URL(req.url,origin).pathname;
-   if(req.method==='GET' && path==='/health')return send(200,{ok:true});
-   if(req.method==='GET' && path==='/api/config')return send(200,{sampleBrief,planner:planner.info,runner:'Chromium',externalTargets:true,allowedHosts:allowedHosts()});
-   if(req.method==='GET' && path==='/api/reports')return send(200,{reports:await listReports(storeDir)});
-   if(req.method==='GET' && path.startsWith('/api/reports/'))return send(200,await loadReport(storeDir,path.slice('/api/reports/'.length)));
-   if(req.method==='GET' && path.startsWith('/reports/'))return send(200,reportHTML(await loadReport(storeDir,path.slice('/reports/'.length))),'text/html; charset=utf-8');
-   if(req.method==='GET' && /^\/fixture\/(broken|fixed)$/.test(path))return send(200,fixture(path.split('/').pop()),'text/html; charset=utf-8');
-   if(req.method==='GET' && /^\/evidence\/[a-f0-9-]{36}\/(?:[1-5]\.png|report\.json)$/.test(path)){
+   if(['GET','HEAD'].includes(req.method) && path==='/health')return send(200,{ok:true});
+   if(['GET','HEAD'].includes(req.method) && path==='/api/config')return send(200,{sampleBrief,planner:planner.info,runner:'Chromium',externalTargets:true,allowedHosts:allowedHosts()});
+   if(['GET','HEAD'].includes(req.method) && path==='/api/reports')return send(200,{reports:await listReports(storeDir)});
+   if(['GET','HEAD'].includes(req.method) && path.startsWith('/api/reports/'))return send(200,await loadReport(storeDir,path.slice('/api/reports/'.length)));
+   if(['GET','HEAD'].includes(req.method) && path.startsWith('/reports/'))return send(200,reportHTML(await loadReport(storeDir,path.slice('/reports/'.length))),'text/html; charset=utf-8');
+   if(['GET','HEAD'].includes(req.method) && /^\/fixture\/(broken|fixed)$/.test(path))return send(200,fixture(path.split('/').pop()),'text/html; charset=utf-8');
+   if(['GET','HEAD'].includes(req.method) && /^\/evidence\/[a-f0-9-]{36}\/(?:[1-5]\.png|report\.json)$/.test(path)){
     const parts=path.split('/'); const file=await readFile(join(storeDir,parts[2],parts[3]));
     return send(200,file,path.endsWith('.png')?'image/png':'application/octet-stream');
    }
-   if(req.method==='GET' && ['/', '/app.js','/style.css'].includes(path)){
+   if(['GET','HEAD'].includes(req.method) && ['/', '/app.js','/style.css'].includes(path)){
     const file=path==='/'?'index.html':path.slice(1);return send(200,await readFile(join(root,'public',file)),file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html; charset=utf-8');
    }
    if(req.method!=='POST' || !['/api/plan','/api/run'].includes(path))return send(404,{error:'Not found'});

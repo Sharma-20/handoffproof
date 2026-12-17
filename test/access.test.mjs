@@ -13,6 +13,11 @@ test('Public visitors cannot read another visitor’s report or run their approv
  const app=createApp({dataDir,access:createAccess({publicUrl:'https://handoffproof.example'})});
  app.listen(0,'127.0.0.1');await once(app,'listening');const base=`http://127.0.0.1:${app.address().port}`;
  try{
+  for(const path of ['/', '/health', '/app.js']){
+   const head=await fetch(base+path,{method:'HEAD'});
+   assert.equal(head.status,200,'Public link checks should work without fetching a body');
+   assert.equal(await head.text(),'');
+  }
   const first=await fetch(base+'/api/config'),second=await fetch(base+'/api/config');
   const alice=first.headers.get('set-cookie').split(';')[0],bob=second.headers.get('set-cookie').split(';')[0];
   assert.notEqual(alice,bob);
@@ -20,6 +25,7 @@ test('Public visitors cannot read another visitor’s report or run their approv
   await saveReport(join(dataDir,owner),{id,createdAt:new Date().toISOString(),version:'external',target:'https://witlabs.org/',summary:{pass:1,fail:0,unverified:0},results:[]});
   assert.equal((await fetch(base+'/api/reports/'+id,{headers:{Cookie:alice}})).status,200);
   assert.equal((await fetch(base+'/api/reports/'+id,{headers:{Cookie:bob}})).status,404);
+  assert.equal((await fetch(base+'/api/reports/'+id,{method:'HEAD',headers:{Cookie:bob}})).status,404,'HEAD must retain report ownership checks');
   const history=await(await fetch(base+'/api/reports',{headers:{Cookie:bob}})).json();assert.equal(history.reports.length,0);
   const post=(body,cookie)=>fetch(base+'/api/plan',{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body)});
   const plan=await(await post({brief:'Show the heading "Hello".'},alice)).json();

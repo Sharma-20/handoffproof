@@ -1,6 +1,6 @@
 # HandoffProof — submission preparation
 
-Current status: v2 published and linked to peer feedback; working website checks, public source repository and verified live ASI:One workflow.
+Current status: v3 published; v2 linked to peer feedback; working website checks, public source repository and verified live ASI:One workflow.
 **Not yet a completed hackathon submission.**
 
 ## Project description
@@ -18,12 +18,12 @@ testing products exist; we do not claim to have invented browser testing.
 ## Links and identity
 
 - Source: https://github.com/Sharma-20/handoffproof
-- Public web app: pending deployment.
+- Public web app: https://handoffproof.onrender.com (no login; free-tier cold start possible).
 - Live agent: https://asi1.ai/ai/agent1q2pxeg2pt5nlm9fvtw92cp3xsuvxztkgqjk5cqaxdy9y4wprv7cjsycfjfa (ASI login required; local worker must be online).
 - Demo video: pending recording of the real ASI:One workflow.
 - Agent name: HandoffProof.
 - Agent address: `agent1q2pxeg2pt5nlm9fvtw92cp3xsuvxztkgqjk5cqaxdy9y4wprv7cjsycfjfa`.
-- Main challenge: Fetch.ai. HandoffProof v1 and v2 published; v2 linked to a qualifying tester review.
+- Main challenge: Fetch.ai. HandoffProof v1, v2 and v3 published; v2 linked to a qualifying tester review.
 - Optional power-ups: none selected. No Luxor integration claimed.
 
 ## What works and what the evidence establishes
@@ -69,7 +69,7 @@ The mailbox and ASI:One workflow now work; record the actual demonstration:
 
 ## Remaining submission gates
 
-- Deploy and verify a usable public app; choose suitable uptime for the agent.
+- Public web demo deployed and verified. Reliable always-on hosting for the separate ASI mailbox worker remains pending.
 - Two qualifying reviews given; one received. Obtain one more genuine review from a different builder. V2 is already linked to the received review.
 - Collect genuine outside-user evidence separately, with consent.
 - Record and upload the actual working demo; verify all submission links.
@@ -100,4 +100,17 @@ Source: https://docs.google.com/document/d/1FVEkc9NBQde2-4w55zIlTqDg0-zdnoH046Ms
 
 ## Saved dashboard progress
 
-Final draft: 6/7 complete, Given 2/2, Received 1/2, Linked 1/1. The feedback-learning answer is saved. V2 documents translated DEMO support, explicit recipient routing and the startup fix, while retaining the Mac/network availability limitation. This is not a submission receipt. The original review remains unresolved pending reliable availability and tester confirmation.
+Final draft for v3: 6/7 complete, Given 2/2, Received 1/2, Linked 1/1. Public demo URL and clearer project description saved. The feedback-learning answer is saved. V2 documents translated DEMO support, explicit recipient routing and the startup fix, while retaining the Mac/network availability limitation. This is not a submission receipt. The original review remains unresolved pending reliable availability and tester confirmation.
+
+## Judge walkthrough script
+
+1. **Problem (15 seconds):** A developer is about to deliver a client website. A screenshot alone does not prove that the agreed requirements work.
+2. **Brief (30 seconds):** Open the fictional Northstar Studio handover demo. Show the heading, contact link, phone width, required email field and inbox-delivery requirement. The fixture is deliberately broken.
+3. **Evidence (45 seconds):** Approve the checklist. Show the four observed failures and expand a screenshot. Explain that the browser checks are deterministic; the optional AI helps propose checks, but cannot declare success.
+4. **Fix verification (30 seconds):** Run the same checks against the authored corrected fixture. Show four confirmed changes and the inbox requirement still needing human verification. HandoffProof does not repair the site.
+5. **ASI workflow (60 seconds):** In ASI:One, select HandoffProof, send DEMO, confirm the returned code and rerun. Show the actual response, not a scripted imitation. Disclose current worker availability.
+6. **Scope and learning (30 seconds):** Explain approved-site limits, temporary reports and the tester's routing feedback. Distinguish real peer feedback from simulated developer QA.
+
+The simulated developer review has zero human participants. It is a usability heuristic and synthetic regression evidence, not adoption, testimonials or a peer review.
+
+Sponsor proof link saved separately in the event's Challenge review panel; staff verification remains pending. The final draft also contains the source repository and exact no-login judge testing steps.
