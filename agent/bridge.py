@@ -8,14 +8,18 @@ from urllib.parse import urlparse
 from urllib.request import Request, build_opener, ProxyHandler, HTTPCookieProcessor
 from http.cookiejar import CookieJar
 
+DEMO_REQUESTS = {"DEMO", "START DEMO", "RUN DEMO", "PLEASE START THE DEMO", "演示", "开始演示", "請開始演示", "请开始演示"}
+
 
 def strip_routing_mention(text, address, handle="handoffproof"):
     """ASI:One prefixes direct messages with the selected agent's @address."""
     text = text.strip()
     for mention in (address, handle):
         prefix = "@" + mention
-        if text.startswith(prefix) and (len(text) == len(prefix) or text[len(prefix)].isspace()):
-            return text[len(prefix):].strip()
+        if text.startswith(prefix):
+            remainder = text[len(prefix):]
+            if not remainder or remainder[0].isspace() or remainder.upper() in DEMO_REQUESTS:
+                return remainder.strip()
     return text
 
 
@@ -68,6 +72,7 @@ class Workflow:
                 "For your website, send CHECK https://your-approved-site/ followed by a newline and up to five requirements. "
                 "After a completed check, RERUN AFTER rechecks that website (or tests the corrected demo). "
                 "REPORT repeats your latest result. HELP shows these instructions.\n"
+                "In ASI:One, keep HandoffProof in the To field or use @handoffproof; removing it may route your message to your personal AI. "
                 "Use synthetic or approved requirements; do not send credentials or private client data.")
 
     async def handle(self, session, text):
@@ -90,6 +95,8 @@ class Workflow:
             if now - self.sessions[key]["updated"] > 1800:
                 del self.sessions[key]
         command = text.upper()
+        if command in DEMO_REQUESTS:
+            command = "DEMO"
         if command in ("", "HELP", "START", "HI", "HELLO"):
             return self.help()
         state = self.sessions.get(session)

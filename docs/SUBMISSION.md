@@ -1,6 +1,6 @@
 # HandoffProof — submission preparation
 
-Status on 16 December 2026: working website checks, public source repository and verified live ASI:One workflow.
+Current status: v2 published and linked to peer feedback; working website checks, public source repository and verified live ASI:One workflow.
 **Not yet a completed hackathon submission.**
 
 ## Project description
@@ -23,7 +23,7 @@ testing products exist; we do not claim to have invented browser testing.
 - Demo video: pending recording of the real ASI:One workflow.
 - Agent name: HandoffProof.
 - Agent address: `agent1q2pxeg2pt5nlm9fvtw92cp3xsuvxztkgqjk5cqaxdy9y4wprv7cjsycfjfa`.
-- Main challenge: Fetch.ai. HandoffProof project created and verified in the event dashboard on 16 December; no published version yet.
+- Main challenge: Fetch.ai. HandoffProof v1 and v2 published; v2 linked to a qualifying tester review.
 - Optional power-ups: none selected. No Luxor integration claimed.
 
 ## What works and what the evidence establishes
@@ -38,7 +38,7 @@ testing products exist; we do not claim to have invented browser testing.
   control is a test of HandoffProof, not a claim of a defect in Witlabs.
 - Matching URL and checklist required for a meaningful real-site comparison.
 - 12 Node tests and 4 Python tests passed locally and in an isolated 512 MB
-  Linux container. These are technical tests, not independent user feedback.
+  Linux container. The later routing/startup fixes passed seven Python tests locally and were retested through actual ASI:One. These are technical tests, not independent user feedback.
 - Agentverse mailbox connected and public handle @handoffproof assigned. Actual ASI:One DEMO, CONFIRM, RERUN AFTER and real Witlabs CHECK completed successfully. Four demo failures became four passes; real-site contact heading passed and inbox delivery remained unverified.
 
 ## Progress record
@@ -70,8 +70,7 @@ The mailbox and ASI:One workflow now work; record the actual demonstration:
 ## Remaining submission gates
 
 - Deploy and verify a usable public app; choose suitable uptime for the agent.
-- Give two qualifying reviews through the official tester links.
-- Receive two qualifying reviews and ship/log one resulting change.
+- Two qualifying reviews given; one received. Obtain one more genuine review from a different builder. V2 is already linked to the received review.
 - Collect genuine outside-user evidence separately, with consent.
 - Record and upload the actual working demo; verify all submission links.
 - Confirm the online Fetch submission route (public hackpack lists city agents).
@@ -98,3 +97,7 @@ remain excluded from Git and the container build context.
 
 The official linked Google document requires project/name/email, team size, writeup link, video, repository, Agentverse profile and shared ASI chat. Its city-based route does not clarify online participants. Do not assume a city attendance or submit an incomplete packet. Main event rules allow 1–2 humans; Shagun is solo.
 Source: https://docs.google.com/document/d/1FVEkc9NBQde2-4w55zIlTqDg0-zdnoH046MsSNyUeIc/edit
+
+## Saved dashboard progress
+
+Final draft: 6/7 complete, Given 2/2, Received 1/2, Linked 1/1. The feedback-learning answer is saved. V2 documents translated DEMO support, explicit recipient routing and the startup fix, while retaining the Mac/network availability limitation. This is not a submission receipt. The original review remains unresolved pending reliable availability and tester confirmation.

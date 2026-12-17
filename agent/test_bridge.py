@@ -19,6 +19,15 @@ class FakeAPI:
 
 
 class BridgeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_translated_demo_from_peer_feedback_only_prepares_checks(self):
+        for raw in ('@handoffproof演示', '@handoffproof 请开始演示', '@agent1test演示', 'START DEMO'):
+            api = FakeAPI()
+            workflow = Workflow(api)
+            result = await workflow.handle('peer', strip_routing_mention(raw, 'agent1test'))
+            self.assertIn('Proposed checklist', result)
+            self.assertIn('CONFIRM ', result)
+            self.assertFalse(any(path == '/api/run' for path, _ in api.calls))
+
     async def test_asi_routing_mention_preserves_commands_and_brief(self):
         workflow = Workflow(FakeAPI())
         text = strip_routing_mention('@agent1test  DEMO', 'agent1test')

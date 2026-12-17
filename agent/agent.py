@@ -1,6 +1,7 @@
 """Fetch Agent Chat Protocol adapter. Running this registers/publishes the agent."""
 import os
 from pathlib import Path
+from unittest.mock import patch
 from dotenv import load_dotenv
 from uagents import Agent, Context, Protocol
 from uagents.registration import AlmanacApiRegistrationPolicy
@@ -18,11 +19,16 @@ def build_agent():
                         planner=os.getenv("HANDOFFPROOF_AGENT_PLANNER", "rules"))
     # The mailbox receives remote traffic; the local inspector needs no LAN exposure.
     uagents.asgi.HOST = "127.0.0.1"
-    agent = Agent(name="HandoffProof", seed=seed, port=8001, mailbox=True,
-                  description="Check website requirements with browser evidence. Review a checklist, confirm it, and receive honest pass/fail/unverified results.",
-                  readme_path=str(Path(__file__).with_name("README.md")),
-                  registration_policy=AlmanacApiRegistrationPolicy(),
-                  publish_agent_details=True)
+    # uagents 0.25.5 unconditionally queries chain contract versions during
+    # construction, without a gRPC deadline. This API-only agent never uses the
+    # contract. Scope the compatibility override to construction; preserve the
+    # normal identity, signed mailbox authentication and API registration.
+    with patch("uagents.agent.get_almanac_contract", return_value=None):
+        agent = Agent(name="HandoffProof", seed=seed, port=8001, mailbox=True,
+                      description="Check website requirements with browser evidence. Review a checklist, confirm it, and receive honest pass/fail/unverified results.",
+                      readme_path=str(Path(__file__).with_name("README.md")),
+                      registration_policy=AlmanacApiRegistrationPolicy(),
+                      publish_agent_details=True)
     protocol = Protocol(spec=chat_protocol_spec)
 
     @protocol.on_message(ChatMessage)

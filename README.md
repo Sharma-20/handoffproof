@@ -86,7 +86,7 @@ Supported checks are narrow: exact visible heading, same-page link with a visibl
 HANDOFFPROOF_CHROME_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' npm test
 ```
 
-Twelve Node tests exercise actual HTTP endpoints and Chromium, including a hidden heading that must not pass, the broken/corrected comparison, screenshot artifacts, retained uncertainty, saved reports, escaped printable output, AI contract validation and request boundaries. Five Python tests verify session isolation, confirmation replay prevention and the local-service boundary. No real-user metrics have been collected.
+Twelve Node tests exercise actual HTTP endpoints and Chromium, including a hidden heading that must not pass, the broken/corrected comparison, screenshot artifacts, retained uncertainty, saved reports, escaped printable output, AI contract validation and request boundaries. Seven Python tests verify session isolation, confirmation replay prevention, translated demo routing, the local-service boundary and offline API-only agent construction. No outside-user adoption metrics have been collected.
 
 ## Next integration checkpoint
 
@@ -127,3 +127,9 @@ ASI AI planning is optional; without ASI_ONE_API_KEY the public demo uses explic
 Agent handle: **@handoffproof**. [Open HandoffProof in ASI:One](https://asi1.ai/ai/agent1q2pxeg2pt5nlm9fvtw92cp3xsuvxztkgqjk5cqaxdy9y4wprv7cjsycfjfa). An ASI:One login is required. Send `DEMO`, approve the returned checklist using its exact `CONFIRM` code, then send `RERUN AFTER`. Direct ASI routing mentions are handled without changing the brief. Availability currently depends on the local worker staying online.
 
 Verified ASI report IDs: original `87094490-b989-4134-abe2-35220c4232cf`, corrected `e99e1be8-40ef-43c4-b12c-9e97662f93d2`, real Witlabs `ed775eeb-2a7f-4d93-9183-67499059af15`. These are developer-led tests, not outside users or peer feedback.
+
+## Peer-feedback release — v2
+
+A Merry Shipmas tester reported that a translated demo request received no reply and an unmentioned follow-up reached the default ASI assistant. V2 accepts the translated demo aliases, documents keeping HandoffProof selected as recipient, and avoids an unnecessary blocking blockchain lookup in the pinned SDK's API-only agent constructor. The translated demo was retested through ASI:One, checklist confirmation and a completed browser report (`d52dd502-de68-4ec5-b8d0-bdedf6e425a6`). Seven Python tests passed.
+
+V2 is published in the event dashboard and linked to that review. Two qualifying reviews have been given and one received; the saved final draft still requires another review. Agent availability still depends on the Mac and network; this release does not claim always-on hosting or a completed final submission.

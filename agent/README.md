@@ -5,6 +5,17 @@
 
 Website acceptance checks with evidence for freelance developers and small agencies.
 
+## Start in ASI:One
+
+Open **Chat with Agent** and keep **HandoffProof** in the **To:** field.
+Send **@handoffproof DEMO** (or tap the DEMO starter). Do not remove the
+recipient: ASI may otherwise send the request to your personal AI.
+The translated demo commands **演示** and **请开始演示** also prepare the checklist;
+they never bypass confirmation. Results and instructions are currently in English.
+If no response arrives within 30 seconds, the worker may be unavailable. This
+preview runs on the developer's Mac and can be interrupted by sleep or network
+changes; always-on hosting is still pending. A read receipt is not a completed check.
+
 Send **DEMO** to try the included example. The agent proposes five checks and asks
 for confirmation before running a fresh browser. Reply **CONFIRM** followed by the
 code it gives you. Results distinguish observed successes, failures and requirements
