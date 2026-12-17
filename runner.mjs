@@ -30,7 +30,7 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
         if (c.type === 'heading') {
           const heading = page.getByRole('heading',{name:c.value,exact:true});
           const count = await heading.count();
-          let visible = false; for (let n=0;n<count;n++) visible ||= await heading.nth(n).isVisible();
+          let visible = false; for (let n=0;n<count;n++) { if(await heading.nth(n).isVisible()){ visible=true; await heading.nth(n).scrollIntoViewIfNeeded(); break; } }
           result.status = visible ? 'pass' : 'fail'; result.detail = visible ? `Visible heading found: “${c.value}”.` : `No visible heading exactly matches “${c.value}”.`;
         } else if (c.type === 'anchor') {
           const link = page.getByRole('link',{name:c.value,exact:true});

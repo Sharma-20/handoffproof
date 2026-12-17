@@ -40,7 +40,7 @@ The browser runner starts a fresh temporary context, never your signed-in Chrome
 
 Copy `.env.example` to `.env` and set `ASI_ONE_API_KEY` locally. `npm start` loads that file. Do not put real keys in chat, source files, screenshots or reports. The current developer console is https://asi1.ai/platform/developer (the older `/dashboard/api-keys` documentation link returned 404 on 14 December).
 
-In the UI choose ASI:One, consent to sending that particular brief, then prepare and review the checks. No provider call is made by default. The model only returns data; it cannot issue browser actions or declare pass/fail. The runner receives a fixed, validated check schema. An AI proposal is not proof and still requires review.
+In the UI, optional AI assistance is unchecked by default. Select it to consent to sending that particular brief to ASI:One, then prepare and review the checks. No provider call is made by default. The model only returns data; it cannot issue browser actions or declare pass/fail. The runner receives a fixed, validated check schema. An AI proposal is not proof and still requires review.
 
 Official API references used: https://docs.asi1.ai/documentation/build-with-asi-one/chat-completions and https://docs.asi1.ai/documentation/build-with-asi-one/structured-data . Unit adapter tests use mocked responses; separate live integration evidence is saved in `data/live-asi-verification.json`. To deliberately repeat two synthetic API calls against the running app, use `node scripts/verify-live.mjs`. This is not Agentverse transport proof.
 
@@ -64,13 +64,13 @@ Official protocol guide: https://innovationlab.fetch.ai/resources/docs/examples/
 
 ## Demo
 
-1. Click **Try the demo**. Review five proposed checks on a separate screen.
+1. Click **Start the handover demo**. Review five proposed checks on a separate screen.
 2. Click **Approve & check website**: expect four items marked Needs fixing and one Needs a person.
 3. Click **Check the fixed version**: the exact same checklist runs on the prepared corrected site. Expect four Working, zero Needs fixing and one Needs a person.
 4. Expand any result to see its screenshot and details. Open printable results, or start a new check. Raw JSON is under Technical details.
 5. Previous checks are collapsed by default. Refresh returns to Start and restores only the requirement draft, never an unrelated report or comparison.
 
-The two website versions are deliberately authored examples. HandoffProof does not repair the website. Choose **Or check my website** to enter an approved HTTPS URL, confirm permission, and review your requirements. After changes to that site, **Recheck this website** compares the same checklist and URL. The default approved hosts are witlabs.org and www.witlabs.org; operators may configure exact staging hostnames with HANDOFFPROOF_ALLOWED_HOSTS.
+The two website versions are deliberately authored examples. HandoffProof does not repair the website. Choose **Check an approved website** to enter an approved HTTPS URL, confirm permission, and review your requirements. After changes to that site, **Recheck this website** compares the same checklist and URL. The default approved hosts are witlabs.org and www.witlabs.org; operators may configure exact staging hostnames with HANDOFFPROOF_ALLOWED_HOSTS.
 
 ## Limits
 
