@@ -10,6 +10,14 @@
  <div class="section-heading"><p class="eyebrow">START HERE</p><h2 id="start-title" tabindex="-1">A client brief. A website. Does it match?</h2><p>You’re delivering Northstar Studio’s website. The client asked for a clear heading, a working contact link, a page that fits a phone, and an email field that cannot be left empty.</p></div>
  <div class="site-card"><div class="site-icon" aria-hidden="true">N<span>↗</span></div><div><strong>Northstar Studio</strong><p>A sample design agency website</p><a href="/fixture/broken" target="_blank" rel="noopener">View sample website ↗</a></div><span class="tag">Demo site</span></div>
  <div class="demo-explainer"><strong>Try a complete handover check</strong><p>Review the brief → find the problems → check the corrected version. You’ll also see why a browser cannot prove that an email reached the client’s inbox.</p><p class="hint">Fictional client and deliberately broken demo. Each result comes from a fresh browser check.</p></div>
+ <button id="ai-demo-toggle" class="primary" aria-expanded="false" aria-controls="ai-demo-form" hidden>Try the AI-assisted demo →</button>
+ <div id="ai-demo-form" hidden>
+  <label for="ai-demo-brief">What did the client ask for?</label><p class="hint">These are the website’s acceptance requirements. Edit the sample to try your own wording; one requirement per line, up to five. ASI suggests checks, then you review them.</p>
+  <textarea id="ai-demo-brief" rows="7" maxlength="6000"></textarea>
+  <label class="consent"><input id="ai-demo-consent" type="checkbox"> Send this brief to ASI:One to propose checks. Use only non-sensitive requirements.</label>
+  <button id="ai-demo-plan" class="primary">Ask ASI to propose checks →</button>
+ </div>
+ <p id="ai-demo-help" class="hint" hidden>Live ASI:One planning is available. The quick demo below uses local rules without an AI call.</p>
  <button id="demo" class="primary" disabled>Start the handover demo <span aria-hidden="true">→</span></button>
  <button id="custom-toggle" class="text-button" aria-expanded="false" aria-controls="custom-form" disabled>Check an approved website</button><p id="approved-sites" class="hint"></p>
  <div id="custom-form" hidden>
@@ -28,13 +36,13 @@
  <button id="back" class="text-button back">← Back to requirements</button>
  <p class="eyebrow">REVIEW BEFORE RUNNING</p><h2 id="review-title" tabindex="-1">Is this what you want to check?</h2><p>These are proposed checks, not results yet. You can adjust any check below.</p>
  <div class="context-line">Website: <strong id="review-target">Northstar Studio · original version</strong></div>
- <div id="checks"></div>
+ <p id="review-planner" class="hint"></p><div id="checks"></div>
  <p class="hint">Clicking below approves this checklist and starts the website check.</p>
  <button id="run" class="primary">Approve & check website <span aria-hidden="true">→</span></button>
  <p id="run-progress" class="hint" hidden>A fresh browser is checking each requirement and saving screenshots. This usually takes a few seconds.</p>
 </section>
 <section id="results-screen" aria-labelledby="results-title" hidden>
- <div class="panel result-overview"><p class="eyebrow">YOUR RESULTS</p><h2 id="results-title" tabindex="-1"></h2><p id="result-description"></p><p id="run-meta" class="hint"></p><div id="summary" class="summary"></div><div id="comparison" class="comparison" hidden></div><div id="handover-decision" class="handover-decision"></div></div>
+ <div class="panel result-overview"><p class="eyebrow">YOUR RESULTS</p><h2 id="results-title" tabindex="-1"></h2><p id="result-description"></p><p id="run-meta" class="hint"></p><p id="result-planner" class="hint"></p><div id="summary" class="summary"></div><div id="comparison" class="comparison" hidden></div><div id="handover-decision" class="handover-decision"></div></div>
  <div id="results"></div>
  <div class="panel next-step"><h3 id="next-title">See what happens after a fix.</h3><p id="next-description">We’ve prepared a corrected version of the sample website. Check it against the same requirements.</p><button id="rerun" class="primary">Check the fixed version <span aria-hidden="true">→</span></button><p class="hint" id="demo-note">This switches between two prepared demo sites. HandoffProof does not repair the website.</p><div class="result-actions"><a id="print-report" class="secondary" target="_blank" rel="noopener">View printable results ↗</a><button id="new-check" class="secondary">Start a new check</button></div><details class="options"><summary>Technical details</summary><p id="technical-meta" class="hint"></p><a id="download" download>Download raw results (JSON)</a></details></div>
  <p class="scope-note">Only the listed requirements were checked. “Needs a person” means we couldn’t verify that requirement.</p>

@@ -79,7 +79,7 @@ export function createApp({dataDir=join(root,'data'),planner=createPlanner(),acc
     report.planner=plan?.planner||{mode:'manual',label:'User-supplied checklist'};
     report.confirmedAt=new Date().toISOString();
     report.results=report.results.map(r=>({...r,nextAction:nextAction(r)}));
-    if(previous){report.previousId=previous.id;report.comparison=compareReports(previous,report);}
+    if(previous){report.previousId=previous.id;report.comparison=compareReports(previous,report);if(!plan&&report.comparison.comparable&&previous.planner)report.planner={...previous.planner,label:previous.planner.label+' · reused approved checklist'};}
     await saveReport(storeDir,report);
     return send(200,report);
    }finally{busy=false;}
