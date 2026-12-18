@@ -1,6 +1,6 @@
 # HandoffProof — submission preparation
 
-Current status (18 December): v4 published; main final draft saved with all review gates checked. Requirements import passed 17 local browser tests; public deployment verification is recorded separately. Live ASI:One agent workflow was verified on 16 December, but public web AI remains disabled until its server-side key is configured.
+Current status (18 December): v5 published; main final draft saved with all review gates checked. Requirements import passed 17 local browser tests; public deployment and real-provider AI verification passed on 18 December. Live ASI:One agent workflow was verified on 16 December, and public web ASI planning is now enabled and verified.
 **Not yet a completed hackathon submission.**
 
 ## Project description
@@ -102,7 +102,7 @@ Source: https://docs.google.com/document/d/1FVEkc9NBQde2-4w55zIlTqDg0-zdnoH046Ms
 
 Final draft for v4: All checked, Given 2/2, Received 2/2, Linked 1/1, as verified on 17 December. This is not a submission receipt. Final submission has not been completed. The original peer availability concern remains unresolved until tester confirmation.
 
-Requirements import now supports TXT, Markdown, HTML, DOCX, text-based PDF and EML, with local extraction and mandatory preview. Seventeen browser tests passed on 18 December. No direct email/document-service connectors or OCR are claimed. Public ASI activation, the demo video and final submission remain open gates.
+Requirements import now supports TXT, Markdown, HTML, DOCX, text-based PDF and EML, with local extraction and mandatory preview. Seventeen browser tests passed on 18 December. No direct email/document-service connectors or OCR are claimed. Public ASI activation is complete. The demo video and final submission remain open gates.
 
 ## Judge walkthrough script
 

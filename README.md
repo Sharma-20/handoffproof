@@ -153,3 +153,9 @@ Upload a brief under **Add your requirements & website**, or in the optional AI 
 Limits: 5 MB per file, 20 PDF pages, 50,000 extracted characters; the reviewed brief must fit 6,000 characters. Scans need external OCR; password-protected PDFs are rejected. PDF reading order and document tables need human review. EML imports the email body, not headers or attachments. HTML is converted to inert text. There are no direct Gmail, Drive or messaging connectors.
 
 After `npm run build`, run `node scripts/import-qa.mjs` and open http://127.0.0.1:4410/qa in Chrome. This local-only harness exercises the actual worker and preview controls with synthetic File objects. All 17 tests passed on 18 December, including all six formats, malformed/empty/oversized files, encrypted and textless PDFs, inert HTML, explicit import and discard. This does not claim automated operating-system file-picker coverage; DOCX was separately selected through the application file picker. The harness is not served by the production app.
+
+## Public AI activation — 18 December 2026
+
+Live ASI:One planning is enabled on the public web app, with the key stored only in Render's server-side environment. The public workflow was tested against the real provider: five expected check types, four browser failures before the authored fixes, four passes after, and inbox delivery still unverified. A separate ambiguous/instruction-injection brief remained unverified. The browser UI also completed an actual AI plan and before/after run; that proposal conservatively left the mobile requirement unverified, yielding three verified fixes and two outstanding requirements. AI proposals may vary and must be reviewed; the quick rules demo gives the fixed five-check walkthrough. No AI result is used as a browser verdict.
+
+V5 is published in Merry Shipmas. Final submission and the supplementary demonstration remain separate steps. Earlier dated release notes describe earlier deployment states.

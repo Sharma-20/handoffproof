@@ -35,7 +35,7 @@ async function prepare(demo=false,demoAI=false){
  try{setBusy(true);status(mode==='asi'?'ASI:One is proposing checks from your brief…':'Preparing your checklist…');const plan=await api('/api/plan',{brief,mode,allowAI:mode==='asi'&&aiConsent});checks=plan.checks;planId=plan.planId;$('review-planner').textContent='Checklist prepared by '+plan.planner.label+'. No website checks have run yet.';activeReport=null;preparedTarget=target;$('review-target').textContent=target||'Northstar Studio · original version';if(demo)$('brief').value=brief;saveDraft();renderChecks();status('');screen('review');}catch(e){status(e.message,true);}finally{setBusy(false);}
 }
 function explanation(r){
- if(r.status==='unverified')return r.type==='unverified'?'This needs a separate check by a person. A browser check cannot prove it.':'This check could not be completed reliably. Review the details before drawing a conclusion.';
+ if(r.status==='unverified')return r.type==='unverified'?'This requirement was not checked automatically. Review the proposed check or collect separate evidence.':'This check could not be completed reliably. Review the details before drawing a conclusion.';
  const pass=r.status==='pass';return {heading:pass?`The heading “${r.value}” is visible.`:`The expected heading “${r.value}” is missing or hidden.`,anchor:pass?`“${r.value}” opens the right section.`:`“${r.value}” does not open the expected section.`,mobile:pass?'The page fits a 390px-wide screen without sideways scrolling.':'The page is wider than a 390px phone screen, causing sideways scrolling.',required:pass?`The browser rejects an empty “${r.value}” field.`:`The browser allows the “${r.value}” field to be left empty.`}[r.type]||r.detail;
 }
 function renderReport(report){
