@@ -20,7 +20,7 @@ testing products exist; we do not claim to have invented browser testing.
 - Source: https://github.com/Sharma-20/handoffproof
 - Public web app: https://handoffproof.onrender.com (no login; free-tier cold start possible).
 - Live agent: https://asi1.ai/ai/agent1q2pxeg2pt5nlm9fvtw92cp3xsuvxztkgqjk5cqaxdy9y4wprv7cjsycfjfa (ASI login required; local worker must be online).
-- Demo video: pending recording of the real ASI:One workflow.
+- Demo video: https://sharma-20.github.io/handoffproof/demo.html (4:04 edited walkthrough of actual 18 December ASI screens, with synthetic narration and transcript).
 - Agent name: HandoffProof.
 - Agent address: `agent1q2pxeg2pt5nlm9fvtw92cp3xsuvxztkgqjk5cqaxdy9y4wprv7cjsycfjfa`.
 - Main challenge: Fetch.ai. HandoffProof v1–v4 published; v2 linked to a qualifying tester review.
@@ -102,7 +102,7 @@ Source: https://docs.google.com/document/d/1FVEkc9NBQde2-4w55zIlTqDg0-zdnoH046Ms
 
 Final draft for v4: All checked, Given 2/2, Received 2/2, Linked 1/1, as verified on 17 December. This is not a submission receipt. Final submission has not been completed. The original peer availability concern remains unresolved until tester confirmation.
 
-Requirements import now supports TXT, Markdown, HTML, DOCX, text-based PDF and EML, with local extraction and mandatory preview. Seventeen browser tests passed on 18 December. No direct email/document-service connectors or OCR are claimed. Public ASI activation is complete. The demo video and final submission remain open gates.
+Requirements import now supports TXT, Markdown, HTML, DOCX, text-based PDF and EML, with local extraction and mandatory preview. Seventeen browser tests passed on 18 December. No direct email/document-service connectors or OCR are claimed. Public ASI activation is complete. The demo video is prepared; final submission remains an open gate.
 
 ## Judge walkthrough script
 

@@ -159,3 +159,7 @@ After `npm run build`, run `node scripts/import-qa.mjs` and open http://127.0.0.
 Live ASI:One planning is enabled on the public web app, with the key stored only in Render's server-side environment. The public workflow was tested against the real provider: five expected check types, four browser failures before the authored fixes, four passes after, and inbox delivery still unverified. A separate ambiguous/instruction-injection brief remained unverified. The browser UI also completed an actual AI plan and before/after run; that proposal conservatively left the mobile requirement unverified, yielding three verified fixes and two outstanding requirements. AI proposals may vary and must be reviewed; the quick rules demo gives the fixed five-check walkthrough. No AI result is used as a browser verdict.
 
 V5 is published in Merry Shipmas. Final submission and the supplementary demonstration remain separate steps. Earlier dated release notes describe earlier deployment states.
+
+## Recorded demonstration
+
+[Watch the four-minute walkthrough](https://sharma-20.github.io/handoffproof/demo.html), or the [one-minute overview](https://sharma-20.github.io/handoffproof/handoffproof-overview.mp4). Actual screens from the 18 December ASI DEMO → CONFIRM → RERUN AFTER workflow, edited with synthetic narration. The page includes a full transcript. These are demonstration fixtures, not customer results.
