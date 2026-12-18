@@ -8,3 +8,6 @@ __pycache__/
 *.pyc
 *.db
 *_data.json
+
+public/import-worker.js
+public/pdf.worker.mjs

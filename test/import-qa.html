@@ -1,0 +1,26 @@
+<!doctype html><html><meta charset="utf-8"><title>HandoffProof import QA</title><style>body{font:16px system-ui;max-width:900px;margin:40px auto}li{margin:10px 0}.pass{color:green}.fail{color:darkred}textarea{width:100%}</style><h1>Requirements import QA</h1><p>Local synthetic fixtures. Tests the actual browser worker and preview controls. No ASI calls.</p><button id="test">Run import tests</button><p id="status">Ready</p><ol id="results"></ol>
+<section><input type="file" id="qa-file"><p id="qa-message"></p><div id="qa-panel" hidden><strong id="qa-name"></strong><textarea id="qa-preview"></textarea><button id="qa-use">Use text</button><button id="qa-cancel">Discard</button></div><textarea id="destination">Original requirements</textarea></section>
+<script type="module">
+import {readRequirements,htmlText,bindImporter} from '/import.js';
+const $=id=>document.getElementById(id),assert=(x,m)=>{if(!x)throw Error(m)},expected='Show the heading "Website design".\nThe "Email" field must reject an empty value.';
+bindImporter('qa',{onUse:text=>{$('destination').value=text;}});
+const file=async name=>new File([await(await fetch('/qa/fixtures/'+name)).arrayBuffer()],name);
+const rejection=async(f,pattern)=>{try{await readRequirements(f);}catch(e){assert(pattern.test(e.message),e.message);return;}throw Error('Expected rejection');};
+$('test').onclick=async()=>{
+ $('destination').value='Original requirements';$('test').disabled=true;$('results').replaceChildren();let pass=0,fail=0;
+ const check=async(name,fn)=>{try{await fn();pass++;const li=document.createElement('li');li.className='pass';li.textContent='PASS '+name;$('results').append(li);}catch(e){fail++;const li=document.createElement('li');li.className='fail';li.textContent='FAIL '+name+': '+e.message;$('results').append(li);}};
+ for(const ext of ['txt','md','html','docx','pdf','eml'])await check(ext+' extraction',async()=>{const f=ext==='md'?new File([expected],'brief.md'):await file('brief.'+ext);const r=await readRequirements(f);assert(r.text.replace(/\s+/g,' ')===expected.replace(/\s+/g,' '),'Unexpected extraction: '+r.text);});
+ await check('HTML inert, text only and no resource requests',async()=>{const before=await(await fetch('/qa/probes')).text();const text=htmlText('<script>fetch("/qa/probe")</scr'+'ipt><iframe src="/qa/probe"></iframe><img src="/qa/probe"><p>Keep this.</p><p hidden>Omit this.</p>');assert(text==='Keep this.',text);await new Promise(r=>setTimeout(r,250));assert(await(await fetch('/qa/probes')).text()===before,'HTML fetched a resource');});
+ await check('Oversized file rejected',()=>rejection(new File([new Uint8Array(6*1024*1024)],'large.txt'),/smaller than/));
+ await check('Unknown type rejected',()=>rejection(new File(['hello'],'old.doc'),/Use TXT/));
+ await check('Malformed DOCX rejected',async()=>rejection(await file('broken.docx'),/zip|document|file/i));
+ await check('Empty file rejected',()=>rejection(new File([''],'empty.txt'),/No readable text/));
+ await check('Textless PDF does not fabricate requirements',async()=>rejection(await file('blank.pdf'),/No readable text|scanned/i));
+ await check('Encrypted PDF rejected clearly',async()=>rejection(await file('locked.pdf'),/password|encrypted/i));
+ await check('Large PDF page count rejected',async()=>rejection(await file('long.pdf'),/20 pages/));
+ await check('HTML-only email body',async()=>{const eml='MIME-Version: 1.0\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<p>The Email field must be required.</p>';assert((await readRequirements(new File([eml],'html.eml'))).text==='The Email field must be required.','Wrong email body');});
+ await check('Preview preserves existing text until explicit use',async()=>{const transfer=new DataTransfer();transfer.items.add(await file('brief.txt'));$('qa-file').files=transfer.files;await $('qa-file').onchange();assert(!$('qa-panel').hidden,'No preview');assert($('destination').value==='Original requirements','Changed before consent');$('qa-preview').value='a\nb\nc\nd\ne\nf';$('qa-use').click();assert(!$('qa-panel').hidden&&$('destination').value==='Original requirements','Silently accepted six lines');$('qa-preview').value=expected;$('qa-use').click();assert($('destination').value===expected&&$('qa-panel').hidden,'Did not apply reviewed text');});
+ await check('Discard keeps existing requirements',async()=>{const transfer=new DataTransfer();transfer.items.add(new File(['different'],'other.txt'));$('qa-file').files=transfer.files;await $('qa-file').onchange();$('qa-cancel').click();assert($('destination').value===expected&&$('qa-panel').hidden&&!$('qa-preview').value,'Discard did not preserve existing brief');});
+ $('status').textContent=`Complete: ${pass} passed, ${fail} failed`;$('test').disabled=false;
+};
+</script></html>

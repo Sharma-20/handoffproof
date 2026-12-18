@@ -33,8 +33,8 @@ export function createApp({dataDir=join(root,'data'),planner=createPlanner(),acc
     const parts=path.split('/'); const file=await readFile(join(storeDir,parts[2],parts[3]));
     return send(200,file,path.endsWith('.png')?'image/png':'application/octet-stream');
    }
-   if(['GET','HEAD'].includes(req.method) && ['/', '/app.js','/style.css'].includes(path)){
-    const file=path==='/'?'index.html':path.slice(1);return send(200,await readFile(join(root,'public',file)),file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html; charset=utf-8');
+   if(['GET','HEAD'].includes(req.method) && ['/', '/app.js','/style.css','/import.js','/import-worker.js','/pdf.worker.mjs'].includes(path)){
+    const file=path==='/'?'index.html':path.slice(1);return send(200,await readFile(join(root,'public',file)),/\.m?js$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':'text/html; charset=utf-8');
    }
    if(req.method!=='POST' || !['/api/plan','/api/run'].includes(path))return send(404,{error:'Not found'});
    if(!req.headers['content-type']?.startsWith('application/json'))return send(415,{error:'JSON required'});

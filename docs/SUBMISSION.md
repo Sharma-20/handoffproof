@@ -1,6 +1,6 @@
 # HandoffProof — submission preparation
 
-Current status: v3 published; v2 linked to peer feedback; working website checks, public source repository and verified live ASI:One workflow.
+Current status (18 December): v4 published; main final draft saved with all review gates checked. Requirements import passed 17 local browser tests; public deployment verification is recorded separately. Live ASI:One agent workflow was verified on 16 December, but public web AI remains disabled until its server-side key is configured.
 **Not yet a completed hackathon submission.**
 
 ## Project description
@@ -23,7 +23,7 @@ testing products exist; we do not claim to have invented browser testing.
 - Demo video: pending recording of the real ASI:One workflow.
 - Agent name: HandoffProof.
 - Agent address: `agent1q2pxeg2pt5nlm9fvtw92cp3xsuvxztkgqjk5cqaxdy9y4wprv7cjsycfjfa`.
-- Main challenge: Fetch.ai. HandoffProof v1, v2 and v3 published; v2 linked to a qualifying tester review.
+- Main challenge: Fetch.ai. HandoffProof v1–v4 published; v2 linked to a qualifying tester review.
 - Optional power-ups: none selected. No Luxor integration claimed.
 
 ## What works and what the evidence establishes
@@ -70,7 +70,7 @@ The mailbox and ASI:One workflow now work; record the actual demonstration:
 ## Remaining submission gates
 
 - Public web demo deployed and verified. Reliable always-on hosting for the separate ASI mailbox worker remains pending.
-- Two qualifying reviews given; one received. Obtain one more genuine review from a different builder. V2 is already linked to the received review.
+- Main review gate last verified: Given 2/2, Received 2/2, Linked 1/1. Keep genuine review evidence separate from synthetic QA.
 - Collect genuine outside-user evidence separately, with consent.
 - Record and upload the actual working demo; verify all submission links.
 - Confirm the online Fetch submission route (public hackpack lists city agents).
@@ -100,7 +100,9 @@ Source: https://docs.google.com/document/d/1FVEkc9NBQde2-4w55zIlTqDg0-zdnoH046Ms
 
 ## Saved dashboard progress
 
-Final draft for v3: 6/7 complete, Given 2/2, Received 1/2, Linked 1/1. Public demo URL and clearer project description saved. The feedback-learning answer is saved. V2 documents translated DEMO support, explicit recipient routing and the startup fix, while retaining the Mac/network availability limitation. This is not a submission receipt. The original review remains unresolved pending reliable availability and tester confirmation.
+Final draft for v4: All checked, Given 2/2, Received 2/2, Linked 1/1, as verified on 17 December. This is not a submission receipt. Final submission has not been completed. The original peer availability concern remains unresolved until tester confirmation.
+
+Requirements import now supports TXT, Markdown, HTML, DOCX, text-based PDF and EML, with local extraction and mandatory preview. Seventeen browser tests passed on 18 December. No direct email/document-service connectors or OCR are claimed. Public ASI activation, the demo video and final submission remain open gates.
 
 ## Judge walkthrough script
 

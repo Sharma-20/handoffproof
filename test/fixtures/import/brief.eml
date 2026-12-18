@@ -1,0 +1,17 @@
+From: Client <client@example.com>
+To: Developer <dev@example.com>
+Subject: Website brief
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="part"
+
+--part
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Show the heading "Website design".
+The "Email" field must reject an empty value.
+--part
+Content-Type: text/html; charset=utf-8
+
+<p>HTML alternative should not duplicate the brief.</p>
+--part--

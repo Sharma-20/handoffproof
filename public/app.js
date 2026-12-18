@@ -1,3 +1,4 @@
+import {bindImporter} from '/import.js';
 const $ = id => document.getElementById(id);
 let checks = [], planId = null, activeReport = null, config, busy = false, preparedTarget = null;
 const labels = {pass:'Working', fail:'Needs fixing', unverified:'Needs a person'};
@@ -29,7 +30,7 @@ async function prepare(demo=false,demoAI=false){
  const target=demo?null:$('website').value.trim();
  if(!demo&&(!target||!$('authorized').checked)){status('Enter your website URL and confirm permission to test it.',true);return;}
  if(target){try{const u=new URL(target);if(u.protocol!=='https:'||!config.allowedHosts.includes(u.hostname))throw new Error();}catch{status('Use an approved HTTPS website: '+config.allowedHosts.join(', '),true);return;}}
- if(!brief){status('Add at least one requirement first.',true);$('brief').focus();return;}
+ if(!brief){status('Add at least one requirement first.',true);$(demoAI?'ai-demo-brief':'brief').focus();return;}
  if(mode==='asi'&&!aiConsent){status('Please confirm that this brief can be sent to ASI:One before asking for AI checks.',true);$(demoAI?'ai-demo-consent':'allow-ai').focus();return;}
  try{setBusy(true);status(mode==='asi'?'ASI:One is proposing checks from your brief…':'Preparing your checklist…');const plan=await api('/api/plan',{brief,mode,allowAI:mode==='asi'&&aiConsent});checks=plan.checks;planId=plan.planId;$('review-planner').textContent='Checklist prepared by '+plan.planner.label+'. No website checks have run yet.';activeReport=null;preparedTarget=target;$('review-target').textContent=target||'Northstar Studio · original version';if(demo)$('brief').value=brief;saveDraft();renderChecks();status('');screen('review');}catch(e){status(e.message,true);}finally{setBusy(false);}
 }
@@ -60,6 +61,8 @@ async function refreshHistory(){const {reports}=await api('/api/reports');$('his
 $('ai-demo-toggle').onclick=()=>{const show=$('ai-demo-form').hidden;$('ai-demo-form').hidden=!show;$('ai-demo-toggle').setAttribute('aria-expanded',String(show));if(show)$('ai-demo-brief').focus();};$('ai-demo-plan').onclick=()=>prepare(true,true);
 $('demo').onclick=()=>prepare(true);$('plan').onclick=()=>prepare();$('run').onclick=()=>run();$('rerun').onclick=()=>run(true);
 $('custom-toggle').onclick=()=>{const show=$('custom-form').hidden;$('custom-form').hidden=!show;$('custom-toggle').setAttribute('aria-expanded',String(show));if(show){if($('brief').value===config.sampleBrief)$('brief').value='';$('website').focus();}};
+bindImporter('brief-import',{onBusy:setBusy,onUse:text=>{$('brief').value=text;$('allow-ai').checked=false;plannerHelp();$('brief').focus();}});
+bindImporter('demo-import',{onBusy:setBusy,onUse:text=>{$('ai-demo-brief').value=text;$('ai-demo-consent').checked=false;$('ai-demo-brief').focus();}});
 $('brief').oninput=saveDraft;
 $('allow-ai').onchange=plannerHelp;
 $('back').onclick=()=>{status('');screen('start');$('custom-form').hidden=false;$('custom-toggle').setAttribute('aria-expanded','true');};

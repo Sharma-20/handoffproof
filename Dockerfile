@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 python3
 COPY agent/requirements-lock.txt agent/requirements-lock.txt
 RUN python3 -m venv /app/.venv && /app/.venv/bin/pip install --no-cache-dir -r agent/requirements-lock.txt
 COPY . .
+RUN npm run build
 ENV HANDOFFPROOF_BIND=0.0.0.0 PORT=4387
 EXPOSE 4387
 CMD ["sh", "scripts/start-container.sh"]

@@ -1,6 +1,21 @@
 {
-  "name": "handoffproof", "version": "0.2.0", "private": true,
-  "type": "module", "engines": {"node": ">=20"},
-  "scripts": {"start": "node start.mjs", "test": "node --test test/*.test.mjs"},
-  "dependencies": {"playwright": "1.66.0"}
+  "name": "handoffproof",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node start.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build": "node scripts/build-import.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "6.5.438",
+    "playwright": "1.66.0",
+    "postal-mime": "4.2.1"
+  }
 }

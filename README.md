@@ -6,6 +6,7 @@ A Merry Shipmas 2026 prototype by Shagun Sharma, developed with Codex assistance
 
 ## What works in this milestone
 
+- Paste a client message or import TXT, Markdown, HTML, DOCX, text-based PDF or EML; review the extracted text before using it.
 - Enter up to five requirements, one per line; review and edit their check types and parameters.
 - Run real Chromium checks against an included deliberately broken or corrected website.
 - Inspect a screenshot for each completed observation and export the JSON report.
@@ -20,10 +21,11 @@ The one-click demo uses **explicit rules, not AI**. Custom requirements offer AI
 
 ## Run
 
-Requires Node 20+.
+Requires Node 22.13+.
 
 ```sh
 npm ci
+npm run build
 npx playwright install chromium
 npm start
 ```
@@ -70,7 +72,7 @@ Official protocol guide: https://innovationlab.fetch.ai/resources/docs/examples/
 4. Expand any result to see its screenshot and details. Open printable results, or start a new check. Raw JSON is under Technical details.
 5. Previous checks are collapsed by default. Refresh returns to Start and restores only the requirement draft, never an unrelated report or comparison.
 
-The two website versions are deliberately authored examples. HandoffProof does not repair the website. Choose **Check an approved website** to enter an approved HTTPS URL, confirm permission, and review your requirements. After changes to that site, **Recheck this website** compares the same checklist and URL. The default approved hosts are witlabs.org and www.witlabs.org; operators may configure exact staging hostnames with HANDOFFPROOF_ALLOWED_HOSTS.
+The two website versions are deliberately authored examples. HandoffProof does not repair the website. Choose **Add your requirements & website** to enter an approved HTTPS URL, confirm permission, and review your requirements. After changes to that site, **Recheck this website** compares the same checklist and URL. The default approved hosts are witlabs.org and www.witlabs.org; operators may configure exact staging hostnames with HANDOFFPROOF_ALLOWED_HOSTS.
 
 ## Limits
 
@@ -86,7 +88,7 @@ Supported checks are narrow: exact visible heading, same-page link with a visibl
 HANDOFFPROOF_CHROME_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' npm test
 ```
 
-Twelve Node tests exercise actual HTTP endpoints and Chromium, including a hidden heading that must not pass, the broken/corrected comparison, screenshot artifacts, retained uncertainty, saved reports, escaped printable output, AI contract validation and request boundaries. Seven Python tests verify session isolation, confirmation replay prevention, translated demo routing, the local-service boundary and offline API-only agent construction. No outside-user adoption metrics have been collected.
+Thirteen Node tests exercise actual HTTP endpoints and Chromium, including a hidden heading that must not pass, the broken/corrected comparison, screenshot artifacts, retained uncertainty, saved reports, escaped printable output, AI contract validation and request boundaries. Seven Python tests verify session isolation, confirmation replay prevention, translated demo routing, the local-service boundary and offline API-only agent construction. No outside-user adoption metrics have been collected.
 
 ## Next integration checkpoint
 
@@ -143,3 +145,11 @@ Render's free service may take about a minute to wake after inactivity. Reports 
 ### Reproduce the simulated developer scenarios
 
 Run `node scripts/simulate-developer.mjs` (use `HANDOFFPROOF_CHROME_PATH` if Chromium is not installed). Three fictional scenarios cover an agreed brief before/after fixes, unsupported delivery/security claims, and a changed brief that must not count as a verified fix. The script uses an isolated local service and authored fixtures, with no model API calls. Results are saved to ignored `data/simulated-developer-scenarios.json`. These are automated QA results with zero human participants, not testimonials or independent user research.
+
+## Requirements import — 18 December 2026
+
+Upload a brief under **Add your requirements & website**, or in the optional AI demo. Files are read locally in a browser worker. Review and edit the extracted text, then choose **Use this text**. Keep 1–5 requirements, one per line. Imports never run checks or call ASI automatically. The original brief is preserved until explicit use.
+
+Limits: 5 MB per file, 20 PDF pages, 50,000 extracted characters; the reviewed brief must fit 6,000 characters. Scans need external OCR; password-protected PDFs are rejected. PDF reading order and document tables need human review. EML imports the email body, not headers or attachments. HTML is converted to inert text. There are no direct Gmail, Drive or messaging connectors.
+
+After `npm run build`, run `node scripts/import-qa.mjs` and open http://127.0.0.1:4410/qa in Chrome. This local-only harness exercises the actual worker and preview controls with synthetic File objects. All 17 tests passed on 18 December, including all six formats, malformed/empty/oversized files, encrypted and textless PDFs, inert HTML, explicit import and discard. This does not claim automated operating-system file-picker coverage; DOCX was separately selected through the application file picker. The harness is not served by the production app.
