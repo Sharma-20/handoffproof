@@ -1,7 +1,8 @@
 # HandoffProof — submission preparation
 
-Current status (18 December): v5 published; main final draft saved with all review gates checked. Requirements import passed 17 local browser tests; public deployment and real-provider AI verification passed on 18 December. Live ASI:One agent workflow was verified on 16 December, and public web ASI planning is now enabled and verified.
-**Not yet a completed hackathon submission.**
+Current status (19 December): both entries were submitted on 18 December and reverified live on 19 December. Main receipt **HANDOFFPROOF-R1**, Fetch solo team **ship-cb6a47fc**, lead Shagun Sharma, location Online. UI receipts verified; email receipt not verified. Requirements import and public AI verification passed on 18 December.
+
+The new free hosted agent **@handoffproof-cloud** completed the actual ASI before/after browser workflow on 19 December. It does not require a Mac process. [Cloud proof](https://asi1.ai/shared-chat/4555c1ab-e7c4-48dc-bc28-86a170f27dd3). Existing submission links are being refreshed to this verified agent; do not create duplicate entries.
 
 ## Project description
 
@@ -19,10 +20,10 @@ testing products exist; we do not claim to have invented browser testing.
 
 - Source: https://github.com/Sharma-20/handoffproof
 - Public web app: https://handoffproof.onrender.com (no login; free-tier cold start possible).
-- Live agent: https://asi1.ai/ai/agent1q2pxeg2pt5nlm9fvtw92cp3xsuvxztkgqjk5cqaxdy9y4wprv7cjsycfjfa (ASI login required; local worker must be online).
+- Live agent: https://asi1.ai/ai/agent1qwv9p7v0k2d49kua06jrjjnjh29k4pw48qvsnnc70whv92r8v8adgs8gxny (ASI login required; free cloud hosting, quotas and cold starts apply).
 - Demo video: https://sharma-20.github.io/handoffproof/demo.html (4:04 edited walkthrough of actual 18 December ASI screens, with synthetic narration and transcript).
-- Agent name: HandoffProof.
-- Agent address: `agent1q2pxeg2pt5nlm9fvtw92cp3xsuvxztkgqjk5cqaxdy9y4wprv7cjsycfjfa`.
+- Agent name: HandoffProof Cloud.
+- Agent address: `agent1qwv9p7v0k2d49kua06jrjjnjh29k4pw48qvsnnc70whv92r8v8adgs8gxny`.
 - Main challenge: Fetch.ai. HandoffProof v1–v4 published; v2 linked to a qualifying tester review.
 - Optional power-ups: none selected. No Luxor integration claimed.
 
@@ -53,9 +54,9 @@ testing products exist; we do not claim to have invented browser testing.
 Shagun's product feedback is the builder's own feedback. It does not satisfy the
 event's peer-review gate or outside-user criterion.
 
-## Proposed 3–5-minute demonstration
+## Recorded demonstration outline (prepared before submission)
 
-The mailbox and ASI:One workflow now work; record the actual demonstration:
+The 18 December walkthrough follows this outline:
 
 1. Explain the delivery problem in one sentence.
 2. Discover HandoffProof in ASI:One and send DEMO.
@@ -67,14 +68,14 @@ The mailbox and ASI:One workflow now work; record the actual demonstration:
 8. Open the public web app and repository; show one peer-feedback improvement
    once it has actually been received and shipped.
 
-## Remaining submission gates
+## Current submission checks
 
-- Public web demo deployed and verified. Reliable always-on hosting for the separate ASI mailbox worker remains pending.
+- Public web demo and free hosted agent deployed and verified; free-tier availability limits apply.
 - Main review gate last verified: Given 2/2, Received 2/2, Linked 1/1. Keep genuine review evidence separate from synthetic QA.
 - Collect genuine outside-user evidence separately, with consent.
-- Record and upload the actual working demo; verify all submission links.
-- Confirm the online Fetch submission route (public hackpack lists city agents).
-- Complete both applicable submissions and retain the required email receipt.
+- Recorded walkthrough and transcript published; dated 18 December. New cloud conversation verified 19 December.
+- Online Fetch submission route confirmed; existing solo team submitted.
+- Both UI receipts saved. Check the required email receipt separately; it has not been verified.
 
 Deadline from the official rules: **20 December 2026, 13:29 Asia/Kolkata**.
 Internal target: **19 December evening**.
@@ -98,7 +99,7 @@ remain excluded from Git and the container build context.
 The official linked Google document requires project/name/email, team size, writeup link, video, repository, Agentverse profile and shared ASI chat. Its city-based route does not clarify online participants. Do not assume a city attendance or submit an incomplete packet. Main event rules allow 1–2 humans; Shagun is solo.
 Source: https://docs.google.com/document/d/1FVEkc9NBQde2-4w55zIlTqDg0-zdnoH046MsSNyUeIc/edit
 
-## Saved dashboard progress
+## Historical saved dashboard progress (superseded by receipts above)
 
 Final draft for v4: All checked, Given 2/2, Received 2/2, Linked 1/1, as verified on 17 December. This is not a submission receipt. Final submission has not been completed. The original peer availability concern remains unresolved until tester confirmation.
 

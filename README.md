@@ -4,6 +4,16 @@ Before handing over a website, show evidence of what works.
 
 A Merry Shipmas 2026 prototype by Shagun Sharma, developed with Codex assistance. This repository begins during the event; it does not reuse earlier product code. Public framework dependencies are listed in `package-lock.json`.
 
+## Current deployment — 19 December 2026
+
+[Try HandoffProof Cloud in ASI:One](https://asi1.ai/ai/agent1qwv9p7v0k2d49kua06jrjjnjh29k4pw48qvsnnc70whv92r8v8adgs8gxny) · [Verified cloud conversation](https://asi1.ai/shared-chat/4555c1ab-e7c4-48dc-bc28-86a170f27dd3) · [Public web demo](https://handoffproof.onrender.com/) · [Recorded walkthrough](https://sharma-20.github.io/handoffproof/demo.html).
+
+The current chat agent **@handoffproof-cloud** runs on Agentverse's free hosted-agent service and calls the free Render browser runner. It does not depend on the developer's Mac. No paid plan was purchased. Free hosting has quotas and Render can take about a minute to wake; this is not a continuous-availability guarantee. Chat planning uses explicit rules; the web app separately supports live ASI-powered planning with consent.
+
+Actual ASI:One → hosted agent → public Chromium verification on 19 December: **0 pass / 4 fail / 1 unverified → 4 pass / 0 fail / 1 unverified**, with four status changes. See [hosted setup and limits](agent/HOSTING.md). Earlier dated entries below describe historical local-worker deployments.
+
+Both hackathon entries were submitted on 18 December and rechecked live on 19 December: main receipt **HANDOFFPROOF-R1**, Fetch team **ship-cb6a47fc**. UI receipts are verified; an email receipt has not been verified. Submission does not imply prize selection.
+
 ## What works in this milestone
 
 - Paste a client message or import TXT, Markdown, HTML, DOCX, text-based PDF or EML; review the extracted text before using it.
@@ -17,7 +27,7 @@ A Merry Shipmas 2026 prototype by Shagun Sharma, developed with Codex assistance
 - Optionally ask ASI:One to propose checks through the documented structured-output API. Source lines and exact labels are validated before review. A missing key or invalid model response never becomes a successful AI plan.
 - Run the same plan → confirmation → browser → report workflow through the Python chat bridge, with Fetch Agent Chat Protocol messages.
 
-The one-click demo uses **explicit rules, not AI**. Custom requirements offer AI assistance with explicit consent, or local rules. The ASI:One API adapter is **verified live** with asi1-mini on synthetic requirements: it proposed the five expected checks, then real Chromium detected four failures before fixes and four passes after, preserving one unverified email-delivery requirement. A separate live ambiguous/instruction-injection brief remained unverified. The Fetch chat adapter is implemented and its SDK message schema checked; Agentverse directory registration and chat-protocol publication succeeded on 16 December. Mailbox connection and the complete live ASI:One conversation are **verified on 16 December**: DEMO → confirmation → four observed failures → RERUN AFTER → four passes, with inbox delivery unverified. A real Witlabs CHECK also returned one observed pass and one unverified requirement. The runner is **local, not Luxor**. Approved external website checks are now implemented and verified against the public Witlabs website. The public web demo is deployed at https://handoffproof.onrender.com and verified with before/after browser checks and a real Witlabs check. Outside-user adoption evidence and final hackathon submission remain pending. No claim of sponsor eligibility yet.
+The one-click demo uses **explicit rules, not AI**. Custom requirements offer AI assistance with explicit consent, or local rules. The ASI:One API adapter is **verified live** with asi1-mini on synthetic requirements: it proposed the five expected checks, then real Chromium detected four failures before fixes and four passes after, preserving one unverified email-delivery requirement. A separate live ambiguous/instruction-injection brief remained unverified. The Fetch chat adapter is implemented and its SDK message schema checked; Agentverse directory registration and chat-protocol publication succeeded on 16 December. Mailbox connection and the complete live ASI:One conversation are **verified on 16 December**: DEMO → confirmation → four observed failures → RERUN AFTER → four passes, with inbox delivery unverified. A real Witlabs CHECK also returned one observed pass and one unverified requirement. The runner is **local, not Luxor**. Approved external website checks are now implemented and verified against the public Witlabs website. The public web demo is deployed at https://handoffproof.onrender.com and verified with before/after browser checks and a real Witlabs check. Both final submissions are recorded; independent adoption evidence remains limited. Submission does not establish sponsor eligibility or prize selection.
 
 ## Run
 
@@ -58,7 +68,7 @@ python3.11 -m venv .venv
 
 `agent/bridge.py` connects only to the local HTTP service and implements `HELP`, `DEMO`, `PLAN <brief>`, `CONFIRM <nonce>`, `RERUN AFTER` and `REPORT`. Approval tokens are scoped to the sender/session, expire after 30 minutes and cannot be replayed. Starting a new plan invalidates the old approval. Reports are composed from browser observations, never from a model's claims.
 
-`agent/agent.py` supplies the actual Fetch `AgentChatProtocol` adapter, acknowledgements and message handling. The installed SDK reports AgentChatProtocol 0.3.0. To run it, configure a private `HANDOFFPROOF_AGENT_SEED`, start the web service, then run `.venv/bin/python agent/agent.py`. **Running registers/publishes agent details and its protocol**; do this only when ready to connect the Agentverse mailbox. Public directory registration was performed separately on 16 December; local tests do not register agents. A real end-to-end ASI:One conversation was verified on 16 December; the submission video remains to be recorded.
+`agent/agent.py` supplies the actual Fetch `AgentChatProtocol` adapter, acknowledgements and message handling. The installed SDK reports AgentChatProtocol 0.3.0. To run it, configure a private `HANDOFFPROOF_AGENT_SEED`, start the web service, then run `.venv/bin/python agent/agent.py`. **Running registers/publishes agent details and its protocol**; do this only when ready to connect the Agentverse mailbox. Public directory registration was performed separately on 16 December; local tests do not register agents. A real end-to-end ASI:One conversation was verified on 16 December; the dated 18 December video is published at the walkthrough link above.
 
 Default chat planning uses local rules. Set `HANDOFFPROOF_AGENT_PLANNER=asi` only after API access is configured; the chat introduction discloses that briefs go to ASI:One. Current chat tests cover the local workflow and isolated user confirmations. A local bridge → live HTTP service → real Chromium run also verified four failures before, four passes after, and one unverified email-delivery requirement in both runs; this does not test Agentverse transport. Screenshots remain in the operator's local workspace, so the chat does not pretend a loopback address is a public evidence link.
 
@@ -96,7 +106,7 @@ Fetch sponsor brief: https://innovationlab.fetch.ai/events/hackathons/merry-ship
 
 Luxor browser docs: https://luxor.ai/docs/sandbox/chrome
 
-The web app is deployed. Establish reliable hosting for the connected mailbox worker and collect outside-user feedback. Luxor remains optional and unimplemented. Confirm the online sponsor-submission route as well as the main app's required email receipt. No hosting fees have been incurred.
+The web app and new cloud agent are deployed on free hosting. Collect genuine outside-user feedback separately from technical QA. Luxor remains optional and unimplemented. Both UI submission receipts are verified; the email receipt remains unverified. No hosting fees have been incurred.
 
 ## Usability verification — 15 December 2026
 

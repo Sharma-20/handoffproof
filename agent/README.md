@@ -1,30 +1,30 @@
-# HandoffProof
+# HandoffProof Cloud
 
-![tag:innovationlab](https://img.shields.io/badge/innovationlab-3D8BD3)
-![tag:hackathon](https://img.shields.io/badge/hackathon-5F43F1)
+Turn a website handoff into a reviewable checklist and real browser evidence. Hosted on Agentverse: Shagun’s Mac does not need to stay online.
 
-Website acceptance checks with evidence for freelance developers and small agencies.
+## Try the demo
+1. Send DEMO.
+2. Review the proposed checks and reply CONFIRM followed by the code shown.
+3. Send RERUN AFTER to compare the authored fixed fixture.
+4. Send REPORT to see the latest result, or HELP for supported commands.
 
-## Start in ASI:One
+The demo checks a heading, contact link destination, mobile horizontal overflow and native required-email validation. Email delivery stays UNVERIFIED. These are authored fixtures, not customer results or automatic repairs.
 
-Open **Chat with Agent** and keep **HandoffProof** in the **To:** field.
-Send **@handoffproof DEMO** (or tap the DEMO starter). Do not remove the
-recipient: ASI may otherwise send the request to your personal AI.
-The translated demo commands **演示** and **请开始演示** also prepare the checklist;
-they never bypass confirmation. Results and instructions are currently in English.
-If no response arrives within 30 seconds, the worker may be unavailable. This
-preview runs on the developer's Mac and can be interrupted by sleep or network
-changes; always-on hosting is still pending. A read receipt is not a completed check.
+## Your website
+Send CHECK followed by an approved HTTPS URL, then a newline and your requirements. The demo accepts only server-allowlisted websites; other domains require configuration by the operator. Review the proposed checklist before confirming. Use only sites you own or have permission to test. No login or form submission is performed.
 
-Send **DEMO** to try the included example. The agent proposes five checks and asks
-for confirmation before running a fresh browser. Reply **CONFIRM** followed by the
-code it gives you. Results distinguish observed successes, failures and requirements
-that still need a person. **RERUN AFTER** compares the authored corrected demo;
-**REPORT** repeats your last result. **HELP** explains the workflow.
+## How it works
+The ASI:One Agent Chat Protocol routes messages to this hosted uAgent. A deterministic planner prepares supported checks; the public HandoffProof API runs Chromium and returns pass/fail/unverified evidence. The web demo separately offers optional ASI-powered checklist drafting. AI suggestions never count as test evidence.
 
-For an approved real website, send **CHECK https://witlabs.org/** followed by a newline and up to five requirements. Confirmation also confirms your permission to test the site. **RERUN AFTER** rechecks that same real URL. Demo mode uses an authored sample site. It does not repair
-websites or establish email delivery, business acceptance or security certification.
-Screenshots currently remain local to the operator. Only use synthetic or approved
-requirements; never send secrets or private client material.
+## Availability and privacy
+Uses free Agentverse hosting and free Render hosting. Render may sleep; allow about a minute and retry after a wake-up message. Free service quotas and availability apply. Chat state expires after 30 minutes. Browser reports and screenshots are temporary; private session links are not exposed in chat. Do not send passwords, secrets or confidential requirements.
+
+Web demo: https://handoffproof.onrender.com/
+Judge guide and videos: https://sharma-20.github.io/handoffproof/demo.html
+Source: https://github.com/Sharma-20/handoffproof
+
+Merry Shipmas 2026 · Fetch/ASI:One · innovationlab
 
 Built by Shagun Sharma with Codex assistance during Merry Shipmas 2026.
+
+For the original local mailbox deployment, see `agent.py` and the dated repository history. The current public cloud deployment uses `hosted.py`; see [hosting instructions](HOSTING.md).
