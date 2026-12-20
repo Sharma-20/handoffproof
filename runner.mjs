@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { validateChecks, scopeHash } from './planner.mjs';
-import { validateTarget, installExternalRoutes, createAssetLoader } from './network.mjs';
+import { validateTarget, installExternalRoutes, createRunNetwork } from './network.mjs';
 
 // Capture the same full-resolution viewport with faster lossless PNG encoding.
 // This session belongs to the disposable Chromium process created for the report.
@@ -37,11 +37,16 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
   // The bundled fixture is static. Load it once per viewport, with a fresh
   // page for each run. External sites keep isolated contexts for each action.
   const groups = new Map();
-  const loadAsset = createAssetLoader();
+  const runNetwork = external ? createRunNetwork() : null;
   const pending = [];
+  const responsive = external && checks.some(c=>c.type==='heading');
   for (const [index, c] of checks.entries()) {
-    const key = c.type === 'mobile' ? 'mobile' : external && c.type !== 'unverified' ? index : 'desktop';
     if (external && c.type === 'unverified') { pending.push([index,c]); continue; }
+    let key = c.type==='mobile' ? 'mobile' : 'desktop';
+    if (external && ['anchor','required'].includes(c.type)) key=index;
+    // Test responsive reflow on the same document as the desktop heading.
+    // Interactive link and field checks still have their own isolated pages.
+    if (responsive && c.type==='mobile') key='desktop';
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push([index,c]);
   }
@@ -49,7 +54,7 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
   // cause an extra navigation or be counted as verified.
   if (pending.length) {
     if (!groups.size) groups.set('desktop', []);
-    const reference = [...groups.keys()].find(k => k !== 'mobile') ?? 'mobile';
+    const reference = groups.has('desktop') ? 'desktop' : groups.keys().next().value;
     groups.get(reference).push(...pending);
   }
   const results = checks.map(c => ({...c, status:'unverified',
@@ -59,7 +64,7 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
   async function examine([key, items]) {
     const context = await browser.newContext({viewport:{width:key === 'mobile' ? 390 : 1280,height:850},serviceWorkers:'block'});
     try {
-      const network=external?await installExternalRoutes(context,target,loadAsset):null;
+      const network=external?await installExternalRoutes(context,target,runNetwork.load):null;
       if(!external)await context.route('**/*', route => {
         const u = new URL(route.request().url());
         return u.origin === new URL(baseUrl).origin && u.pathname.startsWith('/fixture/') ? route.continue() : route.abort();
@@ -73,6 +78,7 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
       // before each click so a previous successful click cannot mask a miss.
       const readOnly = c => ['unverified','heading','mobile'].includes(c.type);
       if (!external) items.sort((a,b) => Number(readOnly(b[1])) - Number(readOnly(a[1])));
+      else items.sort((a,b) => Number(a[1].type==='mobile') - Number(b[1].type==='mobile'));
       for (const [index,c] of items) {
         const result=results[index];
         try {
@@ -102,8 +108,20 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
               }
             }
           } else if (c.type === 'mobile') {
+            if (page.viewportSize().width!==390) {
+              await page.setViewportSize({width:390,height:850});
+              await page.evaluate(()=>window.scrollTo(0,0));
+              await page.waitForFunction(async()=>{
+                await document.fonts.ready;
+                await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                return innerWidth===390 && [...document.images].every(image=>
+                  image.complete || image.loading==='lazy' || !image.currentSrc);
+              },undefined,{timeout:3500});
+            }
             const size=await page.evaluate(() => ({viewport:innerWidth,content:document.documentElement.scrollWidth}));
+            if (size.viewport!==390) throw new Error('Mobile viewport could not be confirmed.');
             result.status=size.content <= size.viewport + 1?'pass':'fail'; result.detail=`At ${size.viewport}px viewport width, document width is ${size.content}px. This checks horizontal overflow only.`;
+            if (external && key==='desktop') result.detail+=' Measured after resizing the desktop page.';
           } else if (c.type === 'required') {
             const field=page.getByLabel(c.value,{exact:true});
             if (await field.count() !== 1 || !await field.isVisible()) result.detail='A unique visible field could not be identified.';
@@ -148,7 +166,10 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
   }
   try {
     await Promise.all([worker(),worker()]);
-  } finally { await browser.close(); }
+  } finally {
+    runNetwork?.close();
+    await browser.close();
+  }
   report.summary={pass:0,fail:0,unverified:0}; for(const r of report.results) report.summary[r.status]++;
   await writeFile(join(dir,'report.json'),JSON.stringify(report,null,2));
   return report;

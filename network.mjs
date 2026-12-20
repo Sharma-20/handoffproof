@@ -27,11 +27,11 @@ export function validateTarget(value,hosts=allowedHosts()) {
 
 // Every browser request is fetched here with a validated, pinned DNS answer.
 // The browser never connects directly to a requested external hostname.
-export async function fetchPublic(value,{lookup=resolve4,maxBytes=5*1024*1024}={}) {
+export async function fetchPublic(value,{lookup=resolve4,maxBytes=5*1024*1024,agent=false}={}) {
   const u=httpsURL(value),addresses=await lookup(u.hostname);
   if(!addresses.length||addresses.some(a=>!publicIPv4(a)))throw new Error('Private or reserved network destinations are blocked.');
   return new Promise((resolve,reject)=>{
-    const req=https.request(u,{method:'GET',agent:false,lookup:(_host,opts,cb)=>opts.all?cb(null,[{address:addresses[0],family:4}]):cb(null,addresses[0],4),
+    const req=https.request(u,{method:'GET',agent,lookup:(_host,opts,cb)=>opts.all?cb(null,[{address:addresses[0],family:4}]):cb(null,addresses[0],4),
       headers:{'User-Agent':'HandoffProof/0.3 (website acceptance check)','Accept':'*/*','Accept-Encoding':'identity'}},res=>{
       const chunks=[];let size=0;
       res.on('data',chunk=>{size+=chunk.length;if(size>maxBytes)req.destroy(new Error('Website resource exceeded the size limit.'));else chunks.push(chunk);});
@@ -45,6 +45,21 @@ export async function fetchPublic(value,{lookup=resolve4,maxBytes=5*1024*1024}={
     const timer=setTimeout(()=>req.destroy(new Error('Website resource timed out.')),10000);
     req.on('close',()=>clearTimeout(timer));req.on('error',reject);req.end();
   });
+}
+
+// Keep validated connections and DNS results strictly inside a single report.
+// fetchPublic validates every address before using or opening a socket.
+export function createRunNetwork() {
+  const agent=new https.Agent({keepAlive:true,maxSockets:8,maxFreeSockets:4});
+  const dns=new Map();
+  const lookup=hostname=>{
+    if (!dns.has(hostname)) dns.set(hostname,resolve4(hostname));
+    return dns.get(hostname);
+  };
+  return {
+    load:createAssetLoader(url=>fetchPublic(url,{lookup,agent})),
+    close:()=>agent.destroy()
+  };
 }
 
 // Each run gets its own bounded cache. Only share identical public asset GETs.
