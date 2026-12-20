@@ -47,7 +47,32 @@ export async function fetchPublic(value,{lookup=resolve4,maxBytes=5*1024*1024}={
   });
 }
 
-export async function installExternalRoutes(context,target) {
+// Each run gets its own bounded cache. Only share identical public asset GETs.
+// Each page still enforces its own destination, request and byte limits.
+export function createAssetLoader(fetchOne=fetchPublic) {
+  const cache=new Map();
+  let stored=0;
+  return async (url,type)=>{
+    if (!['image','stylesheet','script','font'].includes(type)) return fetchOne(url);
+    const key=type+' '+url;
+    if (cache.has(key)) return cache.get(key);
+    if (cache.size>=80 || stored>=12*1024*1024) return fetchOne(url);
+    const pending=fetchOne(url);
+    cache.set(key,pending);
+    try {
+      const resource=await pending;
+      if (resource.status!==200 || resource.headers.location ||
+          stored+resource.body.length>12*1024*1024) cache.delete(key);
+      else stored+=resource.body.length;
+      return resource;
+    } catch (err) {
+      cache.delete(key);
+      throw err;
+    }
+  };
+}
+
+export async function installExternalRoutes(context,target,load=createAssetLoader()) {
   let requests=0,bytes=0,blocked=0;
   const origin=new URL(target).origin;
   await context.routeWebSocket('**/*',socket=>{blocked++;socket.close();});
@@ -57,7 +82,8 @@ export async function installExternalRoutes(context,target) {
       if(request.method()!=='GET'||++requests>100||bytes>25*1024*1024)throw new Error('Request limit.');
       const url=httpsURL(request.url());
       if(request.isNavigationRequest()&&url.origin!==origin)throw new Error('Cross-origin navigation is blocked.');
-      const result=await fetchPublic(url.href);
+      const resource=await load(url.href,request.resourceType());
+      const result={...resource,headers:{...resource.headers}};
       if(result.headers.location){
         const next=httpsURL(new URL(result.headers.location,url).href);
         if(request.isNavigationRequest()&&next.origin!==origin)throw new Error('Cross-origin redirect is blocked. Use the final website URL.');

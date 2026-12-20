@@ -3,7 +3,27 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { validateChecks, scopeHash } from './planner.mjs';
-import { validateTarget, installExternalRoutes } from './network.mjs';
+import { validateTarget, installExternalRoutes, createAssetLoader } from './network.mjs';
+
+// Capture the same full-resolution viewport with faster lossless PNG encoding.
+// This session belongs to the disposable Chromium process created for the report.
+async function externalScreenshot(page) {
+  const cdp=await page.context().newCDPSession(page);
+  let timer;
+  try {
+    const capture=async()=>{
+      await page.evaluate(()=>document.fonts.ready.then(()=>true));
+      const {data}=await cdp.send('Page.captureScreenshot',{format:'png',optimizeForSpeed:true});
+      return Buffer.from(data,'base64');
+    };
+    return await Promise.race([capture(),new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error('Screenshot timed out.')),5000);
+    })]);
+  } finally {
+    clearTimeout(timer);
+    await cdp.detach().catch(()=>{});
+  }
+}
 
 export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) {
   checks = validateChecks(checks);
@@ -17,6 +37,7 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
   // The bundled fixture is static. Load it once per viewport, with a fresh
   // page for each run. External sites keep isolated contexts for each action.
   const groups = new Map();
+  const loadAsset = createAssetLoader();
   const pending = [];
   for (const [index, c] of checks.entries()) {
     const key = c.type === 'mobile' ? 'mobile' : external && c.type !== 'unverified' ? index : 'desktop';
@@ -29,7 +50,7 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
   if (pending.length) {
     if (!groups.size) groups.set('desktop', []);
     const reference = [...groups.keys()].find(k => k !== 'mobile') ?? 'mobile';
-    groups.get(reference).unshift(...pending);
+    groups.get(reference).push(...pending);
   }
   const results = checks.map(c => ({...c, status:'unverified',
     detail:'This requirement needs evidence beyond the supported browser checks.', screenshot:null}));
@@ -38,7 +59,7 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
   async function examine([key, items]) {
     const context = await browser.newContext({viewport:{width:key === 'mobile' ? 390 : 1280,height:850},serviceWorkers:'block'});
     try {
-      const network=external?await installExternalRoutes(context,target):null;
+      const network=external?await installExternalRoutes(context,target,loadAsset):null;
       if(!external)await context.route('**/*', route => {
         const u = new URL(route.request().url());
         return u.origin === new URL(baseUrl).origin && u.pathname.startsWith('/fixture/') ? route.continue() : route.abort();
@@ -51,7 +72,7 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
       // Capture read-only evidence first. Restore the trusted demo's hash
       // before each click so a previous successful click cannot mask a miss.
       const readOnly = c => ['unverified','heading','mobile'].includes(c.type);
-      items.sort((a,b) => Number(readOnly(b[1])) - Number(readOnly(a[1])));
+      if (!external) items.sort((a,b) => Number(readOnly(b[1])) - Number(readOnly(a[1])));
       for (const [index,c] of items) {
         const result=results[index];
         try {
@@ -96,9 +117,11 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
           const file = (index+1)+'.png';
           // A static, full-page capture is identical for read-only fixture
           // observations. Never reuse a screenshot across runs or actions.
-          const reusable = !external && readOnly(c);
-          const png = (reusable && reference) || await page.screenshot({fullPage:!external,timeout:5000});
-          if (reusable) reference=png;
+          const reusable = external ? c.type==='unverified' : readOnly(c);
+          const png = (reusable && reference) || (external ? await externalScreenshot(page) :
+            await page.screenshot({fullPage:true,timeout:5000}));
+          if (external || reusable) reference=png;
+          if (external && c.type==='unverified') result.detail+=' Screenshot is page context only.';
           await writeFile(join(dir,file),png);
           result.screenshot='/evidence/'+id+'/'+file;
           if (network) {

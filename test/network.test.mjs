@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {publicIPv4,httpsURL,validateTarget,fetchPublic} from '../network.mjs';
+import {publicIPv4,httpsURL,validateTarget,fetchPublic,createAssetLoader} from '../network.mjs';
 import {compareReports} from '../planner.mjs';
 
 test('External destination policy rejects local services, credentials and non-approved targets',()=>{
@@ -16,4 +16,32 @@ test('DNS answers pointing at private destinations are rejected before connectio
 });
 test('Identical checklists on different websites cannot claim a fix',()=>{
   assert.equal(compareReports({version:'external',target:'https://a.example',scopeHash:'a'},{version:'external',target:'https://b.example',scopeHash:'a'}).comparable,false);
+});
+
+test('Concurrent public assets can share a download only within the same run',async()=>{
+  let calls=0;
+  const stub=async()=>({status:200,headers:{},body:Buffer.from(String(++calls))});
+  const url='https://example.org/style.css';
+  const load=createAssetLoader(stub);
+  await Promise.all([load(url,'stylesheet'),load(url,'stylesheet')]);
+  await load(url,'stylesheet');
+  assert.equal(calls,1);
+  for(const kind of ['document','xhr','fetch']) {
+    await load(url,kind); await load(url,kind);
+  }
+  assert.equal(calls,7);
+  await createAssetLoader(stub)(url,'stylesheet');
+  assert.equal(calls,8);
+});
+
+test('Failed assets and redirects are not retained',async()=>{
+  let attempts=0;
+  const load=createAssetLoader(async()=>{
+    if (++attempts===1) throw Error('offline');
+    return {status:302,headers:{location:'/moved'},body:Buffer.alloc(0)};
+  });
+  const url='https://example.org/font';
+  await assert.rejects(load(url,'font'),/offline/);
+  await load(url,'font'); await load(url,'font');
+  assert.equal(attempts,3);
 });

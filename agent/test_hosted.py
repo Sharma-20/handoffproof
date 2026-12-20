@@ -1,6 +1,7 @@
 import copy
 import time
 import unittest
+from unittest.mock import patch
 import httpx
 from hosted import HostedAPI, handle_hosted, session_key
 from test_bridge import FakeAPI
@@ -11,6 +12,34 @@ class Store:
     def set(self,k,v): self.data[k]=copy.deepcopy(v)
 
 class HostedTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        offline = patch("hosted.track_shipmas_user")
+        offline.start()
+        self.addCleanup(offline.stop)
+
+    async def test_one_turn_demo_runs_real_checks_and_compares_same_scope(self):
+        store=Store(); api=FakeAPI(); factory=lambda record:api
+        reply=await handle_hosted(store,'a','chat','1','RUN DEMO',factory)
+        self.assertIn('Report ID: test-report',reply)
+        self.assertEqual(len(api.calls),1)
+        path,body=api.calls[0]
+        self.assertEqual(path,'/api/run')
+        self.assertEqual(body['version'],'broken')
+        self.assertNotIn('targetUrl',body)
+        self.assertEqual([c['type'] for c in body['checks']],['heading','anchor','mobile','required','unverified'])
+        await handle_hosted(store,'a','chat','1','RUN DEMO',factory)
+        self.assertEqual(len(api.calls),1)
+        await handle_hosted(store,'a','chat','2','RERUN AFTER',factory)
+        self.assertEqual(api.calls[-1][1]['previousId'],'test-report')
+        self.assertEqual(api.calls[-1][1]['version'],'fixed')
+        self.assertEqual(api.calls[-1][1]['checks'],body['checks'])
+
+    async def test_one_turn_command_cannot_approve_external_or_custom_content(self):
+        store=Store(); api=FakeAPI(); factory=lambda record:api
+        for n,msg in enumerate(['DEMO','RUN DEMO https://witlabs.org/','RUN DEMO\ncustom','CHECK https://witlabs.org/\nShow the heading "Contact".']):
+            await handle_hosted(store,'a','chat',str(n),msg,factory)
+        self.assertNotIn('/api/run',[path for path,_ in api.calls])
+
     async def test_new_invocations_retain_confirmation_and_isolate_senders(self):
         store=Store(); api=FakeAPI(); factory=lambda record:api
         result=await handle_hosted(store,'alice','chat','1','DEMO',factory)

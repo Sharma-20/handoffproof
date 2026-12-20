@@ -1,12 +1,14 @@
 """Agentverse-hosted adapter. No private seed or model key is required here.
-Paste this file into the hosted editor. Agentverse supplies the global agent.
+Deploy with fetch_users_ping.py. Agentverse supplies the global agent.
 Browser checks run through the existing public Render service, with isolated cookies.
 """
+import asyncio
 import hashlib
 import secrets
 import time
 from urllib.parse import urlparse
 import httpx
+from fetch_users_ping import track_shipmas_user
 from uagents import Context, Protocol
 from uagents_core.contrib.protocols.chat import ChatMessage, ChatAcknowledgement, TextContent, chat_protocol_spec
 
@@ -39,7 +41,7 @@ class Workflow:
         provider = "ASI:One (the brief is sent to its API)" if self.planner == "asi" else "local rules (no language-model call)"
         return ("HandoffProof checks a website against agreed requirements and returns browser evidence. "
                 "Try the included Northstar demo or an approved public website you own or may test.\n\n"
-                "Send DEMO for the example, or PLAN followed by up to five requirements, one per line. "
+                "Send RUN DEMO to check the built-in Northstar site now. Send DEMO to review first, or PLAN followed by up to five requirements, one per line. "
                 f"Planning uses {provider}. I will show the checklist and ask you to confirm before running. "
                 "For your website, send CHECK https://your-approved-site/ followed by a newline and up to five requirements. "
                 "After a completed check, RERUN AFTER rechecks that website (or tests the corrected demo). "
@@ -67,6 +69,22 @@ class Workflow:
             if now - self.sessions[key]["updated"] > 1800:
                 del self.sessions[key]
         command = text.upper()
+        if command == "RUN DEMO":
+            # Only the fixed, public sample can run in one turn. No custom target or brief.
+            self.sessions.pop(session, None)
+            checks = [
+                dict(source='Show the heading "Website design".', type="heading", value="Website design", expected=""),
+                dict(source='The link "Request a quote" should open #contact.', type="anchor", value="Request a quote", expected="#contact"),
+                dict(source='The page must have no horizontal overflow at 390px mobile width.', type="mobile", value="", expected=""),
+                dict(source='The "Email" field must reject an empty value.', type="required", value="Email", expected=""),
+                dict(source="Quote requests must arrive in the owner's inbox.", type="unverified", value="", expected=""),
+            ]
+            report = await self.api.call("/api/run", {"version": "broken", "checks": checks, "confirmed": True}, session=session)
+            if len(self.sessions) >= 100:
+                del self.sessions[next(iter(self.sessions))]
+            self.sessions[session] = {"plan": {"checks": checks, "planId": None}, "nonce": None,
+                                      "report": report, "updated": now, "target": None}
+            return self.describe(report) + "\nSend RERUN AFTER to check the corrected Northstar site."
         if command in DEMO_REQUESTS:
             command = "DEMO"
         if command in ("", "HELP", "START", "HI", "HELLO"):
@@ -171,7 +189,7 @@ def session_key(sender, session):
     return hashlib.sha256((sender + ":" + str(session)).encode()).hexdigest()
 
 
-async def handle_hosted(storage, sender, session, message_id, text, api_factory=HostedAPI):
+async def handle_hosted(storage, sender, session, message_id, text, api_factory=HostedAPI, logger=None):
     key = session_key(sender, session)
     # One bounded document avoids unbounded receipt keys in free Agent Storage.
     records = storage.get("handoffproof_sessions") or {}
@@ -194,7 +212,18 @@ async def handle_hosted(storage, sender, session, message_id, text, api_factory=
     if record.get("state"):
         workflow.sessions[key] = record["state"]
     try:
-        result = await workflow.handle(key, text)
+        if text.strip():
+            delivery = track_shipmas_user(sender)
+            if logger is not None and delivery is not None:
+                def receipt(task):
+                    if not task.cancelled():
+                        logger.info("Fetch counter accepted" if task.result() else "Fetch counter unavailable")
+                delivery.add_done_callback(receipt)
+        try:
+            result = await asyncio.wait_for(workflow.handle(key, text), timeout=15)
+        except asyncio.TimeoutError:
+            result = ("The browser runner took longer than 15 seconds. No result is confirmed. "
+                      "If it was waking up, retry in a minute with DEMO or a new PLAN.")
         record["state"] = workflow.sessions.get(key)
         # Keep the last three responses; avoid retaining large unbounded chat history.
         receipts[str(message_id)] = result
@@ -219,7 +248,7 @@ def attach_protocol(hosted_agent):
         await ctx.send(sender, ChatAcknowledgement(acknowledged_msg_id=msg.msg_id))
         text = "\n".join(block.text for block in msg.content if isinstance(block, TextContent))
         text = strip_routing_mention(text, ctx.agent.address, "handoffproof-cloud")
-        result = await handle_hosted(ctx.storage, sender, ctx.session, msg.msg_id, text)
+        result = await handle_hosted(ctx.storage, sender, ctx.session, msg.msg_id, text, logger=ctx.logger)
         await ctx.send(sender, ChatMessage(content=[TextContent(type="text", text=result)]))
 
     @protocol.on_message(ChatAcknowledgement)
