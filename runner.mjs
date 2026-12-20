@@ -14,56 +14,117 @@ export async function runChecks({baseUrl, version, targetUrl, checks, dataDir}) 
   await mkdir(dir,{recursive:true});
   const browser = await chromium.launch({headless:true, ...(process.env.HANDOFFPROOF_CHROME_PATH ? {executablePath:process.env.HANDOFFPROOF_CHROME_PATH} : {})});
   const report = {id, createdAt:new Date().toISOString(), version, target, scopeHash:scopeHash(checks), checks, engine:'Chromium / deterministic assertions', results:[]};
-  try {
-    for (const [index,c] of checks.entries()) {
-      const context = await browser.newContext({viewport:{width:c.type === 'mobile' ? 390 : 1280,height:850},serviceWorkers:'block'});
+  // The bundled fixture is static. Load it once per viewport, with a fresh
+  // page for each run. External sites keep isolated contexts for each action.
+  const groups = new Map();
+  const pending = [];
+  for (const [index, c] of checks.entries()) {
+    const key = c.type === 'mobile' ? 'mobile' : external && c.type !== 'unverified' ? index : 'desktop';
+    if (external && c.type === 'unverified') { pending.push([index,c]); continue; }
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push([index,c]);
+  }
+  // An unsupported requirement gets a reference image only. It must never
+  // cause an extra navigation or be counted as verified.
+  if (pending.length) {
+    if (!groups.size) groups.set('desktop', []);
+    const reference = [...groups.keys()].find(k => k !== 'mobile') ?? 'mobile';
+    groups.get(reference).unshift(...pending);
+  }
+  const results = checks.map(c => ({...c, status:'unverified',
+    detail:'This requirement needs evidence beyond the supported browser checks.', screenshot:null}));
+  report.results = results;
+  report.pageLoads = groups.size;
+  async function examine([key, items]) {
+    const context = await browser.newContext({viewport:{width:key === 'mobile' ? 390 : 1280,height:850},serviceWorkers:'block'});
+    try {
       const network=external?await installExternalRoutes(context,target):null;
       if(!external)await context.route('**/*', route => {
         const u = new URL(route.request().url());
         return u.origin === new URL(baseUrl).origin && u.pathname.startsWith('/fixture/') ? route.continue() : route.abort();
       });
-      const page = await context.newPage(); page.setDefaultTimeout(4000);
-      const result = {...c, status:'unverified', detail:'This requirement needs evidence beyond the supported browser checks.', screenshot:null};
-      try {
-        const response = await page.goto(report.target,{waitUntil:'load',timeout:external?20000:10000});
-        if (!response?.ok()) throw new Error('Target did not load successfully.');
-        if (c.type === 'heading') {
-          const heading = page.getByRole('heading',{name:c.value,exact:true});
-          const count = await heading.count();
-          let visible = false; for (let n=0;n<count;n++) { if(await heading.nth(n).isVisible()){ visible=true; await heading.nth(n).scrollIntoViewIfNeeded(); break; } }
-          result.status = visible ? 'pass' : 'fail'; result.detail = visible ? `Visible heading found: “${c.value}”.` : `No visible heading exactly matches “${c.value}”.`;
-        } else if (c.type === 'anchor') {
-          const link = page.getByRole('link',{name:c.value,exact:true});
-          if (await link.count() !== 1) { result.detail = 'A unique matching link could not be identified.'; }
-          else {
-            const href = await link.getAttribute('href');
-            const target = page.locator(`[id="${c.expected.slice(1)}"]`);
-            if (href !== c.expected || await target.count() !== 1 || !await target.isVisible()) {
-              result.status='fail'; result.detail=`Expected ${c.expected}; observed href ${JSON.stringify(href)}. A visible, unique destination is required.`;
-            } else {
-              await link.click(); const landed = new URL(page.url()).hash === c.expected;
-              result.status=landed?'pass':'fail'; result.detail=landed?`Link opened ${c.expected}, with a visible destination.`:'Click did not open the expected anchor.';
+      const page = await context.newPage();
+      page.setDefaultTimeout(4000);
+      const response = await page.goto(report.target,{waitUntil:'load',timeout:external?15000:10000});
+      if (!response?.ok()) throw new Error('Target did not load successfully.');
+      let reference;
+      // Capture read-only evidence first. Restore the trusted demo's hash
+      // before each click so a previous successful click cannot mask a miss.
+      const readOnly = c => ['unverified','heading','mobile'].includes(c.type);
+      items.sort((a,b) => Number(readOnly(b[1])) - Number(readOnly(a[1])));
+      for (const [index,c] of items) {
+        const result=results[index];
+        try {
+          if (!external && !readOnly(c)) {
+            await page.evaluate(() => {
+              history.replaceState(null, '', location.pathname);
+              document.activeElement?.blur();
+              window.scrollTo(0,0);
+            });
+          }
+          if (c.type === 'heading') {
+            const heading = page.getByRole('heading',{name:c.value,exact:true});
+            const count = await heading.count();
+            let visible = false; for (let n=0;n<count;n++) { if(await heading.nth(n).isVisible()){ visible=true; await heading.nth(n).scrollIntoViewIfNeeded(); break; } }
+            result.status = visible ? 'pass' : 'fail'; result.detail = visible ? `Visible heading found: “${c.value}”.` : `No visible heading exactly matches “${c.value}”.`;
+          } else if (c.type === 'anchor') {
+            const link = page.getByRole('link',{name:c.value,exact:true});
+            if (await link.count() !== 1) { result.detail = 'A unique matching link could not be identified.'; }
+            else {
+              const href = await link.getAttribute('href');
+              const target = page.locator(`[id="${c.expected.slice(1)}"]`);
+              if (href !== c.expected || await target.count() !== 1 || !await target.isVisible()) {
+                result.status='fail'; result.detail=`Expected ${c.expected}; observed href ${JSON.stringify(href)}. A visible, unique destination is required.`;
+              } else {
+                await link.click(); const landed = new URL(page.url()).hash === c.expected;
+                result.status=landed?'pass':'fail'; result.detail=landed?`Link opened ${c.expected}, with a visible destination.`:'Click did not open the expected anchor.';
+              }
+            }
+          } else if (c.type === 'mobile') {
+            const size=await page.evaluate(() => ({viewport:innerWidth,content:document.documentElement.scrollWidth}));
+            result.status=size.content <= size.viewport + 1?'pass':'fail'; result.detail=`At ${size.viewport}px viewport width, document width is ${size.content}px. This checks horizontal overflow only.`;
+          } else if (c.type === 'required') {
+            const field=page.getByLabel(c.value,{exact:true});
+            if (await field.count() !== 1 || !await field.isVisible()) result.detail='A unique visible field could not be identified.';
+            else {
+              await field.fill('');
+              const validity=await field.evaluate(el => ({required:el.required,missing:el.validity?.valueMissing,disabled:el.disabled}));
+              result.status=validity.required && validity.missing && !validity.disabled?'pass':'fail';
+              result.detail=`Native empty-value validation: ${result.status === 'pass'?'rejects':'does not reject'} an empty field. No submission made; delivery and server validation are unverified.`;
             }
           }
-        } else if (c.type === 'mobile') {
-          const size=await page.evaluate(() => ({viewport:innerWidth,content:document.documentElement.scrollWidth}));
-          result.status=size.content <= size.viewport + 1?'pass':'fail'; result.detail=`At ${size.viewport}px viewport width, document width is ${size.content}px. This checks horizontal overflow only.`;
-        } else if (c.type === 'required') {
-          const field=page.getByLabel(c.value,{exact:true});
-          if (await field.count() !== 1 || !await field.isVisible()) result.detail='A unique visible field could not be identified.';
-          else {
-            await field.fill('');
-            const validity=await field.evaluate(el => ({required:el.required,missing:el.validity?.valueMissing,disabled:el.disabled}));
-            result.status=validity.required && validity.missing && !validity.disabled?'pass':'fail';
-            result.detail=`Native empty-value validation: ${result.status === 'pass'?'rejects':'does not reject'} an empty field. No submission made; delivery and server validation are unverified.`;
+          const file = (index+1)+'.png';
+          // A static, full-page capture is identical for read-only fixture
+          // observations. Never reuse a screenshot across runs or actions.
+          const reusable = !external && readOnly(c);
+          const png = (reusable && reference) || await page.screenshot({fullPage:!external,timeout:5000});
+          if (reusable) reference=png;
+          await writeFile(join(dir,file),png);
+          result.screenshot='/evidence/'+id+'/'+file;
+          if (network) {
+            result.network=network();
+            if (result.network.blocked) {
+              result.status='unverified';
+              result.detail+=' Some website requests were blocked or failed; this observation is incomplete.';
+            }
           }
+        } catch(error) {
+          result.status='unverified';
+          result.detail='Check could not complete: '+error.message.split('\n')[0];
         }
-        if(network){result.network=network();if(result.network.blocked){result.status='unverified';result.detail+=' Some website requests were blocked or failed; this observation is incomplete.';}}
-        const file=`${index+1}.png`; await page.screenshot({path:join(dir,file),fullPage:!external,timeout:5000}); result.screenshot=`/evidence/${id}/${file}`;
-      } catch(error) { result.status='unverified'; result.detail=`Check could not complete: ${error.message.split('\n')[0]}`; }
-      finally { await context.close(); }
-      report.results.push(result);
-    }
+      }
+    } catch(error) {
+      for (const [index] of items) results[index].detail='Check could not complete: '+error.message.split('\n')[0];
+    } finally { await context.close(); }
+  }
+
+  // Two workers bound peak browser memory on the free service.
+  const queue = [...groups];
+  async function worker() {
+    while (queue.length) await examine(queue.shift());
+  }
+  try {
+    await Promise.all([worker(),worker()]);
   } finally { await browser.close(); }
   report.summary={pass:0,fail:0,unverified:0}; for(const r of report.results) report.summary[r.status]++;
   await writeFile(join(dir,'report.json'),JSON.stringify(report,null,2));
