@@ -1,0 +1,221 @@
+WEBVTT
+
+00:00:00.320 --> 00:00:03.523
+A client asks for a quote form. The page
+looks finished.
+
+00:00:03.523 --> 00:00:07.308
+But can a visitor reach it? Can they
+send a blank email address?
+
+00:00:07.308 --> 00:00:10.220
+And does the message ever land in the
+right inbox?
+
+00:00:11.320 --> 00:00:15.471
+HandoffProof compares what a client
+asked for with what a browser
+
+00:00:15.471 --> 00:00:19.622
+can actually verify. This example uses
+Northstar Studio, a fictional client
+
+00:00:19.622 --> 00:00:23.774
+with five requirements. Let’s check the
+site before handing it over.
+
+00:00:24.853 --> 00:00:28.055
+Open the live demo. You can use the
+built-in example
+
+00:00:28.055 --> 00:00:31.578
+without a login. For this walkthrough,
+I’ll choose the quick demo.
+
+00:00:31.578 --> 00:00:34.460
+That uses explicit rules and makes no AI
+call.
+
+00:00:35.520 --> 00:00:40.217
+For your own project, paste a message or
+email, or import a document.
+
+00:00:40.217 --> 00:00:44.553
+The browser extracts the text locally so
+you can check it first.
+
+00:00:44.553 --> 00:00:47.805
+This prototype limits external tests to
+approved Witlabs domains.
+
+00:00:48.920 --> 00:00:52.696
+If a client gives you a less structured
+brief, you can
+
+00:00:52.696 --> 00:00:56.472
+ask ASI:One to suggest checks. Review
+the text before sharing it.
+
+00:00:56.472 --> 00:01:00.248
+A suggestion is just the plan. The
+browser supplies the evidence.
+
+00:01:01.320 --> 00:01:04.763
+Here is the checklist from our quick
+demo. We want an
+
+00:01:04.763 --> 00:01:08.519
+exact heading, a link to the contact
+form, a mobile layout without
+
+00:01:08.519 --> 00:01:11.962
+sideways scrolling, and an email field
+that rejects an empty value.
+
+00:01:13.053 --> 00:01:16.788
+The final request is different. The
+owner wants every quote
+
+00:01:16.788 --> 00:01:21.270
+request delivered to their inbox. Even a
+success message cannot establish that.
+
+00:01:21.270 --> 00:01:24.257
+HandoffProof leaves delivery for a
+person to verify.
+
+00:01:25.320 --> 00:01:28.498
+After approval, the browser checks the
+original sample.
+
+00:01:28.498 --> 00:01:33.265
+Four requirements need fixing. One stays
+unverified. Each finding ties a client
+
+00:01:33.265 --> 00:01:37.635
+request to what the browser observed,
+with a specific next step.
+
+00:01:38.720 --> 00:01:42.339
+Open the evidence for Request a quote.
+The button is visible,
+
+00:01:42.339 --> 00:01:46.287
+but the link points to a missing
+destination. The client asked for
+
+00:01:46.287 --> 00:01:49.905
+the contact section. That tells the
+developer exactly where to start.
+
+00:01:50.987 --> 00:01:54.886
+The layout also overflows on a phone,
+and an empty
+
+00:01:54.886 --> 00:01:58.784
+email passes validation. We prepared a
+corrected sample for comparison.
+
+00:01:58.784 --> 00:02:03.073
+HandoffProof checks the developer’s
+changes. It does not repair the website.
+
+00:02:04.187 --> 00:02:07.937
+Select Check the fixed version. The same
+four checks now pass.
+
+00:02:07.937 --> 00:02:11.346
+The comparison shows which results
+changed, so the developer and
+
+00:02:11.346 --> 00:02:14.755
+the client can review the fixes against
+the same agreement.
+
+00:02:15.853 --> 00:02:19.508
+The link now opens the contact section.
+Here is the actual screenshot
+
+00:02:19.508 --> 00:02:23.162
+from the corrected sample. You can show
+the result alongside the requirement
+
+00:02:23.162 --> 00:02:26.512
+instead of asking a client to take your
+word for it.
+
+00:02:27.587 --> 00:02:31.165
+Delivery still needs a person. Send an
+agreed test message and
+
+00:02:31.165 --> 00:02:34.417
+confirm it arrived with the recipient.
+Until then, the report
+
+00:02:34.417 --> 00:02:37.995
+keeps that item open. The demo never
+sends a real email.
+
+00:02:39.120 --> 00:02:42.751
+Here is the public ASI:One conversation
+from December nineteenth.
+
+00:02:42.751 --> 00:02:46.381
+HandoffProof Cloud runs on Agentverse.
+In this recorded session,
+
+00:02:46.381 --> 00:02:49.609
+the demo command returned the proposed
+checks and
+
+00:02:49.609 --> 00:02:52.433
+asked for confirmation before running
+the browser.
+
+00:02:53.520 --> 00:02:56.623
+After confirmation, the agent called the
+hosted browser service.
+
+00:02:56.623 --> 00:03:00.761
+You can read the same failure pattern in
+the chat, including the
+
+00:03:00.761 --> 00:03:05.243
+broken link and the empty email. Each
+run has its own report identifier.
+
+00:03:06.320 --> 00:03:09.858
+Rerun after checks the corrected sample.
+The agent reports four
+
+00:03:09.858 --> 00:03:13.395
+passes and one unverified item. You can
+also start the
+
+00:03:13.395 --> 00:03:16.579
+built-in example today with the single
+prompt, run demo.
+
+00:03:17.653 --> 00:03:20.415
+Keep the printable results if you need
+them later.
+
+00:03:20.415 --> 00:03:23.791
+The demo uses temporary storage. The
+goal is a useful handover,
+
+00:03:23.791 --> 00:03:27.473
+with evidence for what works and a clear
+owner for what remains.
+
+00:03:28.587 --> 00:03:31.387
+Try the same five requirements on the
+website,
+
+00:03:31.387 --> 00:03:34.887
+or open the shared chat to inspect the
+agent run.
+
+00:03:34.887 --> 00:03:38.037
+HandoffProof was built by Shagun Sharma
+with Codex assistance.
